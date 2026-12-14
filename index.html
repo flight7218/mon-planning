@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon Planning</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#111;background:#f3f5f7}
+*{box-sizing:border-box}
+body{margin:0;padding:22px}
+.app{max-width:760px;margin:auto;background:#fff;border:1px solid #d9dee5;border-radius:14px;overflow:hidden;box-shadow:0 5px 22px #17203312}
+header{padding:22px 24px;background:#243447;color:white}
+h1{font-size:24px;margin:0 0 5px}
+header p{margin:0;color:#e5edf5;font-size:13px}
+.controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap;padding:18px 24px;border-bottom:1px solid #e4e8ed}
+.field{display:flex;flex-direction:column;gap:6px}
+label{font-size:12px;color:#4b5563;font-weight:bold}
+select,button,input{font:inherit}
+select{padding:10px 12px;border:1px solid #cbd2da;border-radius:8px;background:white;color:#111;min-width:145px}
+button{border:0;border-radius:8px;padding:10px 14px;cursor:pointer;background:#243447;color:white}
+button.secondary{background:#e9edf2;color:#111}
+.status{margin-left:auto;font-size:12px;color:#667085}
+.month-title{padding:17px 24px 8px;font-size:18px;font-weight:bold}
+.legend{display:flex;gap:8px;flex-wrap:wrap;padding:0 24px 15px}
+.chip{font-size:11px;padding:5px 8px;border-radius:5px;border:1px solid #d6dbe1;color:#111}
+.days{padding:0 24px 24px}
+.day{display:grid;grid-template-columns:minmax(0,1fr) 150px 36px;gap:12px;align-items:center;min-height:48px;border-top:1px solid #edf0f3}
+.daydate{font-size:14px}
+.weekday{color:#667085;font-size:12px;margin-left:6px}
+.assignment{border:1px solid #d6dbe1;border-radius:6px;padding:7px 9px;text-align:center;font-weight:bold;font-size:13px;min-height:32px;display:flex;align-items:center;justify-content:center;white-space:normal;color:#000}
+.edit{width:32px;height:30px;padding:0;background:#eef1f5;color:#111;font-size:17px}
+.empty{color:#667085;text-align:center;padding:35px}
+.note{padding:0 24px 22px;color:#667085;font-size:12px;line-height:1.5}
+dialog{border:0;border-radius:12px;padding:0;width:min(420px,calc(100% - 28px));box-shadow:0 15px 50px #0003}
+dialog::backdrop{background:#10182888}
+.modal{padding:20px}
+.modal h2{margin:0 0 5px;font-size:19px}
+.modal p{margin:0 0 16px;color:#667085;font-size:13px}
+.modal .field{margin:12px 0}
+.modal select,.modal input{width:100%;min-width:0;padding:10px;border:1px solid #cbd2da;border-radius:7px}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+@media(max-width:520px){body{padding:0}.app{border-radius:0;min-height:100vh}.controls{padding:15px}.days{padding:0 15px 20px}.month-title,.legend{padding-left:15px;padding-right:15px}.day{grid-template-columns:minmax(0,1fr) 112px 32px;gap:7px}.daydate{font-size:13px}.weekday{display:block;margin:3px 0 0}.status{width:100%;margin:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>Mon Planning</h1><p>Calendrier mensuel vertical · modifications conservées sur cet appareil</p></header>
+<section class="controls">
+  <div class="field"><label for="month">MOIS</label><select id="month"></select></div>
+  <div class="field"><label for="year">ANNÉE</label><select id="year"></select></div>
+  <button id="today" class="secondary">Mois actuel</button>
+  <span class="status" id="status">Sauvegarde locale activée</span>
+</section>
+<div class="month-title" id="monthTitle"></div>
+<div class="legend">
+ <span class="chip" style="background:#fff1a8">RH</span>
+ <span class="chip" style="background:#d9c0a3">ASA</span>
+ <span class="chip" style="background:#bfe3c4">CA · RC · CET · F</span>
+ <span class="chip" style="background:#bcd8f4">PS</span>
+ <span class="chip" style="background:#e6e8eb">Rendez-vous</span>
+</div>
+<main class="days" id="days"></main>
+<div class="note">Le roulement théorique se répète tous les 9 jours à partir du 1er janvier 2026. Une modification ne décale jamais le cycle : elle ne concerne que la date choisie. Les données de cette première version sont enregistrées dans le navigateur utilisé.</div>
+</div>
+
+<dialog id="editor">
+<form method="dialog" class="modal" id="editForm">
+  <h2 id="editTitle">Modifier la journée</h2>
+  <p id="editDate"></p>
+  <div class="field"><label for="assignment">AFFECTATION</label><select id="assignment"></select></div>
+  <div class="field" id="customFields" hidden><label for="customTitle">INTITULÉ DU RENDEZ-VOUS</label><input id="customTitle" maxlength="80" placeholder="Ex. Rendez-vous entreprise"></div>
+  <div class="field" id="timeFields" hidden><label for="psTime">HEURE DU PS ASA16</label><input id="psTime" type="time"></div>
+  
+  <div class="actions">
+    <button type="button" class="secondary" id="resetDay">Rétablir le roulement</button>
+    <button type="button" class="secondary" id="cancel">Annuler</button>
+    <button type="button" id="saveDay">Enregistrer</button>
+  </div>
+</form>
+</dialog>
+<script>
+const monthNames=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const weekdays=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const choices=['A','B','A 3x8','B 3x8','RH','CA','RC','ASA16','ASA13','ASA15','PS ASA16','M','CET','F','Rendez-vous'];
+const cycle=['A','A','A','B','B','B','RH','RH','RH'];
+const colors={
+ 'RH':'#fff1a8','ASA16':'#d9c0a3','ASA13':'#d9c0a3','ASA15':'#d9c0a3',
+ 'CA':'#bfe3c4','RC':'#bfe3c4','CET':'#bfe3c4','F':'#bfe3c4','PS ASA16':'#bcd8f4'
+};
+const $=id=>document.getElementById(id);
+let selectedDate=null;
+const storageKey='monPlanning.v1';
+let overrides={};
+try{overrides=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch(e){overrides={}}
+monthNames.forEach((m,i)=>$('month').add(new Option(m,i)));
+const now=new Date();
+for(let y=2026;y<=2045;y++)$('year').add(new Option(y,y));
+$('month').value=now.getMonth();$('year').value=Math.max(2026,Math.min(2045,now.getFullYear()));
+choices.forEach(c=>$('assignment').add(new Option(c,c)));
+function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+function baseAssignment(y,m,d){
+ const start=Date.UTC(2026,0,1), current=Date.UTC(y,m,d);
+ const diff=Math.round((current-start)/86400000);
+ return cycle[((diff%9)+9)%9];
+}
+function getEntry(y,m,d){
+ const key=dateKey(y,m,d);
+ return overrides[key]||{code:baseAssignment(y,m,d),customTitle:'',time:''};
+}
+function bg(entry){return entry.code==='Rendez-vous'?'#e6e8eb':(colors[entry.code]||'#ffffff')}
+function save(){
+ try{
+  localStorage.setItem(storageKey,JSON.stringify(overrides));
+  $('status').textContent='Modifications enregistrées sur cet appareil';
+  return true;
+ }catch(err){
+  $('status').textContent='Attention : sauvegarde locale indisponible';
+  alert("Le navigateur bloque la sauvegarde locale. Essaie d'ouvrir le fichier avec Chrome ou Edge, puis autorise le stockage des données pour cette page.");
+  return false;
+ }
+}
+function render(){
+ const y=Number($('year').value),m=Number($('month').value);
+ const count=new Date(y,m+1,0).getDate();
+ $('monthTitle').textContent=`${monthNames[m]} ${y} · ${count} jours`;
+ $('days').innerHTML='';
+ for(let d=1;d<=count;d++){
+  const date=new Date(y,m,d), entry=getEntry(y,m,d), key=dateKey(y,m,d);
+  const label=entry.code==='Rendez-vous'?(entry.customTitle||'Rendez-vous'):(entry.code==='PS ASA16'?(entry.time?`PS ASA16 · ${entry.time}`:'PS ASA16'):entry.code);
+  const row=document.createElement('div');row.className='day';
+  const dateEl=document.createElement('div');dateEl.className='daydate';
+  dateEl.innerHTML=`<strong>${String(d).padStart(2,'0')}</strong><span class="weekday">${weekdays[date.getDay()]}</span>`;
+  const assignment=document.createElement('div');assignment.className='assignment';assignment.textContent=label;assignment.style.background=bg(entry);
+  const btn=document.createElement('button');btn.className='edit';btn.type='button';btn.textContent='✎';btn.setAttribute('aria-label','Modifier '+key);
+  btn.addEventListener('click',()=>openEditor(y,m,d));
+  row.append(dateEl,assignment,btn);$('days').append(row);
+ }
+}
+function openEditor(y,m,d){
+ selectedDate={y,m,d};const entry=getEntry(y,m,d);
+ $('editTitle').textContent='Modifier la journée';
+ $('editDate').textContent=`${weekdays[new Date(y,m,d).getDay()]} ${d} ${monthNames[m]} ${y}`;
+ $('assignment').value=entry.code;
+ $('customTitle').value=entry.customTitle||'';
+ $('psTime').value=entry.time||'';
+
+ updateCustomFields();$('editor').showModal();
+}
+function updateCustomFields(){
+ const custom=$('assignment').value==='Rendez-vous';
+ const ps=$('assignment').value==='PS ASA16';
+ $('customFields').hidden=!custom;
+ $('timeFields').hidden=!ps;
+}
+$('assignment').addEventListener('change',updateCustomFields);
+function saveEditedDay(){
+ if(!selectedDate)return;
+ const {y,m,d}=selectedDate,key=dateKey(y,m,d),code=$('assignment').value;
+ const value={code,customTitle:code==='Rendez-vous'?$('customTitle').value.trim():'',time:code==='PS ASA16'?$('psTime').value:''};
+ const previous=overrides[key];
+ if(code===baseAssignment(y,m,d)&&code!=='Rendez-vous')delete overrides[key];else overrides[key]=value;
+ if(!save()){
+  if(previous)overrides[key]=previous;else delete overrides[key];
+  return;
+ }
+ $('editor').close();
+ render();
+}
+$('saveDay').addEventListener('click',saveEditedDay);
+$('editForm').addEventListener('submit',e=>{e.preventDefault();saveEditedDay();});
+$('resetDay').addEventListener('click',()=>{
+ if(!selectedDate)return;const {y,m,d}=selectedDate;delete overrides[dateKey(y,m,d)];save();$('editor').close();render();
+});
+$('cancel').addEventListener('click',()=>$('editor').close());
+$('month').addEventListener('change',render);$('year').addEventListener('change',render);
+$('today').addEventListener('click',()=>{let y=now.getFullYear();if(y<2026)y=2026;if(y>2045)y=2045;$('year').value=y;$('month').value=now.getMonth();render()});
+render();
+</script>
+</body>
+</html>
