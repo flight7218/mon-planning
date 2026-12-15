@@ -26,6 +26,10 @@ select{padding:10px 12px;border:1px solid #cbd2da;border-radius:8px;background:w
 button{border:0;border-radius:8px;padding:10px 14px;cursor:pointer;background:#243447;color:white}
 button.secondary{background:#e9edf2;color:#111}
 .status{margin-left:auto;font-size:12px;color:#667085}
+.cloud-settings{align-items:stretch;background:#f8fafc}
+.cloud-field{flex:1;min-width:220px}
+.cloud-field input{width:100%;min-width:0;padding:10px 12px;border:1px solid #cbd2da;border-radius:8px;background:#fff;color:#111}
+
 .month-title{padding:17px 24px 8px;font-size:18px;font-weight:bold}
 .legend{display:flex;gap:8px;flex-wrap:wrap;padding:0 24px 15px}
 .chip{font-size:11px;padding:5px 8px;border-radius:5px;border:1px solid #d6dbe1;color:#111}
@@ -55,8 +59,12 @@ dialog::backdrop{background:#10182888}
   <div class="field"><label for="month">MOIS</label><select id="month"></select></div>
   <div class="field"><label for="year">ANNÉE</label><select id="year"></select></div>
   <button id="today" class="secondary">Mois actuel</button>
-  <button id="cloud" class="secondary">Connexion cloud</button>
   <span class="status" id="status">Stockage local</span>
+</section>
+<section class="controls cloud-settings" aria-label="Connexion cloud">
+  <div class="field cloud-field"><label for="cloudUrl">ADRESSE DU SERVEUR CLOUDFLARE</label><input id="cloudUrl" type="url" autocomplete="url" placeholder="https://mon-planning-api.…workers.dev"></div>
+  <div class="field cloud-field"><label for="cloudToken">CLÉ DE SYNCHRONISATION (API_TOKEN)</label><input id="cloudToken" type="password" autocomplete="off" placeholder="Colle ta clé de synchronisation"></div>
+  <button id="cloudSave" type="button">Enregistrer et synchroniser</button>
 </section>
 <div class="month-title" id="monthTitle"></div>
 <div class="legend">
@@ -70,18 +78,6 @@ dialog::backdrop{background:#10182888}
 <div class="note">Le roulement théorique se répète tous les 9 jours à partir du 1er janvier 2026. Une modification ne décale jamais le cycle : elle ne concerne que la date choisie. Les données de cette première version sont enregistrées dans le navigateur utilisé.</div>
 </div>
 
-<dialog id="cloudDialog">
-  <form method="dialog" class="modal" id="cloudForm">
-    <h2>Connexion cloud</h2>
-    <p>Les informations sont conservées sur cet appareil, même si tu quittes l'application.</p>
-    <div class="field"><label for="cloudUrl">ADRESSE DU SERVEUR</label><input id="cloudUrl" type="url" autocomplete="url" placeholder="https://…" required></div>
-    <div class="field"><label for="cloudToken">CLÉ DE SYNCHRONISATION (API_TOKEN)</label><input id="cloudToken" type="password" autocomplete="off" placeholder="Colle ta clé ici" required></div>
-    <div class="actions">
-      <button type="button" class="secondary" id="cloudCancel">Annuler</button>
-      <button type="button" id="cloudSave">Enregistrer et synchroniser</button>
-    </div>
-  </form>
-</dialog>
 <dialog id="editor">
 <form method="dialog" class="modal" id="editForm">
   <h2 id="editTitle">Modifier la journée</h2>
@@ -222,25 +218,23 @@ function saveEditedDay(){
  render();
 }
 $('saveDay').addEventListener('click',saveEditedDay);
-const cloudDraftKey='monPlanning.cloudDraft.v1';
 function saveCloudDraft(){
  try{
   localStorage.setItem(cloudDraftKey,JSON.stringify({url:$('cloudUrl').value,token:$('cloudToken').value}));
  }catch(e){}
 }
-function openCloudDialog(){
+const cloudDraftKey='monPlanning.cloudDraft.v1';
+function loadCloudFields(){
  let draft={};
  try{draft=JSON.parse(localStorage.getItem(cloudDraftKey)||'{}')||{}}catch(e){}
- $('cloudUrl').value=draft.url||apiConfig?.url||'';
- $('cloudToken').value=draft.token||apiConfig?.token||'';
- $('cloudDialog').showModal();
+ $('cloudUrl').value=apiConfig?.url||draft.url||'';
+ $('cloudToken').value=apiConfig?.token||draft.token||'';
 }
-$('cloud').addEventListener('click',openCloudDialog);
 $('cloudUrl').addEventListener('input',saveCloudDraft);
 $('cloudToken').addEventListener('input',saveCloudDraft);
-$('cloudCancel').addEventListener('click',()=>$('cloudDialog').close());
 $('cloudSave').addEventListener('click',()=>{
  const url=$('cloudUrl').value.trim(),token=$('cloudToken').value.trim();
+ saveCloudDraft();
  if(!url||!token){alert("Renseigne l'adresse du serveur et la clé de synchronisation.");return;}
  if(!/^https:\/\//i.test(url)){alert("L'adresse doit commencer par https://");return;}
  apiConfig={url,token};
@@ -248,9 +242,9 @@ $('cloudSave').addEventListener('click',()=>{
   localStorage.setItem(apiConfigKey,JSON.stringify(apiConfig));
   localStorage.removeItem(cloudDraftKey);
  }catch(e){alert("Impossible d'enregistrer les informations sur cet appareil.");return;}
- $('cloudDialog').close();
  syncFromCloud();
 });
+loadCloudFields();
 $('editForm').addEventListener('submit',e=>{e.preventDefault();saveEditedDay();});
 $('resetDay').addEventListener('click',()=>{
  if(!selectedDate)return;const {y,m,d}=selectedDate,key=dateKey(y,m,d);delete overrides[key];save();if(apiConfig?.url&&apiConfig?.token){const base=baseAssignment(y,m,d);cloudRequest('POST',{day_date:key,code:base,custom_title:'',time:''}).then(()=>setStatus('Synchronisé avec Neon')).catch(()=>setStatus('Erreur cloud · copie locale conservée'));}$('editor').close();render();
