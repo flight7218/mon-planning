@@ -84,7 +84,7 @@ dialog::backdrop{background:#10182888}
   <p id="editDate"></p>
   <div class="field"><label for="assignment">AFFECTATION</label><select id="assignment"></select></div>
   <div class="field" id="customFields" hidden><label for="customTitle">INTITULÉ DU RENDEZ-VOUS</label><input id="customTitle" maxlength="80" placeholder="Ex. Rendez-vous entreprise"></div>
-  <div class="field" id="timeFields" hidden><label for="psTime">HEURE DU PS ASA16</label><input id="psTime" type="time"></div>
+  <div class="field" id="timeFields" hidden><label for="psTime" id="timeLabel">HEURE</label><input id="psTime" type="time"></div>
   
   <div class="actions">
     <button type="button" class="secondary" id="resetDay">Rétablir le roulement</button>
@@ -192,7 +192,7 @@ function render(){
  $('days').innerHTML='';
  for(let d=1;d<=count;d++){
   const date=new Date(y,m,d), entry=getEntry(y,m,d), key=dateKey(y,m,d);
-  const label=entry.code==='Rendez-vous'?(entry.customTitle||'Rendez-vous'):(entry.code==='PS ASA16'?(entry.time?`PS ASA16 · ${entry.time}`:'PS ASA16'):entry.code);
+  const label=entry.code==='Rendez-vous'?`${entry.customTitle||'Rendez-vous'}${entry.time?' · '+entry.time:''}`:(entry.code==='PS ASA16'?(entry.time?`PS ASA16 · ${entry.time}`:'PS ASA16'):entry.code);
   const row=document.createElement('div');row.className='day';
   const dateEl=document.createElement('div');dateEl.className='daydate';
   dateEl.innerHTML=`<strong>${String(d).padStart(2,'0')}</strong><span class="weekday">${weekdays[date.getDay()]}</span>`;
@@ -216,13 +216,14 @@ function updateCustomFields(){
  const custom=$('assignment').value==='Rendez-vous';
  const ps=$('assignment').value==='PS ASA16';
  $('customFields').hidden=!custom;
- $('timeFields').hidden=!ps;
+ $('timeFields').hidden=!(custom||ps);
+ $('timeLabel').textContent=custom?'HEURE DU RENDEZ-VOUS':'HEURE DU PS ASA16';
 }
 $('assignment').addEventListener('change',updateCustomFields);
 function saveEditedDay(){
  if(!selectedDate)return;
  const {y,m,d}=selectedDate,key=dateKey(y,m,d),code=$('assignment').value;
- const value={code,customTitle:code==='Rendez-vous'?$('customTitle').value.trim():'',time:code==='PS ASA16'?$('psTime').value:''};
+ const value={code,customTitle:code==='Rendez-vous'?$('customTitle').value.trim():'',time:(code==='PS ASA16'||code==='Rendez-vous')?$('psTime').value:''};
  const previous=overrides[key];
  if(code===baseAssignment(y,m,d)&&code!=='Rendez-vous')delete overrides[key];else overrides[key]=value;
  if(!save()){
