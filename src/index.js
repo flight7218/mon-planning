@@ -31,7 +31,7 @@ export default {
 
       if (request.method === "GET") {
         const rows = await sql`
-          SELECT day_date, code, updated_at
+          SELECT day_date, code, custom_title, time, updated_at
           FROM planning_days
           ORDER BY day_date
         `;
@@ -43,7 +43,9 @@ export default {
       if (
         typeof body.day_date !== "string" ||
         !/^\d{4}-\d{2}-\d{2}$/.test(body.day_date) ||
-        typeof body.code !== "string"
+        typeof body.code !== "string" ||
+            (body.custom_title !== undefined && typeof body.custom_title !== "string") ||
+            (body.time !== undefined && typeof body.time !== "string")
       ) {
         return json({ error: "Données invalides" }, 400);
       }
