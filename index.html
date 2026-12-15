@@ -163,13 +163,18 @@ function saveEditedDay(){
   if(previous)overrides[key]=previous;else delete overrides[key];
   return;
  }
+ if(apiConfig?.url&&apiConfig?.token){
+  cloudRequest('POST',{day_date:key,code:value.code,custom_title:value.customTitle||'',time:value.time||''})
+   .then(()=>setStatus('Synchronisé avec Neon'))
+   .catch(()=>setStatus('Erreur cloud · copie locale conservée'));
+ }
  $('editor').close();
  render();
 }
 $('saveDay').addEventListener('click',saveEditedDay);
 $('editForm').addEventListener('submit',e=>{e.preventDefault();saveEditedDay();});
 $('resetDay').addEventListener('click',()=>{
- if(!selectedDate)return;const {y,m,d}=selectedDate;delete overrides[dateKey(y,m,d)];save();$('editor').close();render();
+ if(!selectedDate)return;const {y,m,d}=selectedDate,key=dateKey(y,m,d);delete overrides[key];save();if(apiConfig?.url&&apiConfig?.token){const base=baseAssignment(y,m,d);cloudRequest('POST',{day_date:key,code:base,custom_title:'',time:''}).then(()=>setStatus('Synchronisé avec Neon')).catch(()=>setStatus('Erreur cloud · copie locale conservée'));}$('editor').close();render();
 });
 $('cancel').addEventListener('click',()=>$('editor').close());
 $('month').addEventListener('change',render);$('year').addEventListener('change',render);
