@@ -70,6 +70,18 @@ dialog::backdrop{background:#10182888}
 <div class="note">Le roulement théorique se répète tous les 9 jours à partir du 1er janvier 2026. Une modification ne décale jamais le cycle : elle ne concerne que la date choisie. Les données de cette première version sont enregistrées dans le navigateur utilisé.</div>
 </div>
 
+<dialog id="cloudDialog">
+  <form method="dialog" class="modal" id="cloudForm">
+    <h2>Connexion cloud</h2>
+    <p>Les informations sont conservées sur cet appareil, même si tu quittes l'application.</p>
+    <div class="field"><label for="cloudUrl">ADRESSE DU SERVEUR</label><input id="cloudUrl" type="url" autocomplete="url" placeholder="https://…" required></div>
+    <div class="field"><label for="cloudToken">CLÉ DE SYNCHRONISATION (API_TOKEN)</label><input id="cloudToken" type="password" autocomplete="off" placeholder="Colle ta clé ici" required></div>
+    <div class="actions">
+      <button type="button" class="secondary" id="cloudCancel">Annuler</button>
+      <button type="button" id="cloudSave">Enregistrer et synchroniser</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="editor">
 <form method="dialog" class="modal" id="editForm">
   <h2 id="editTitle">Modifier la journée</h2>
@@ -210,11 +222,33 @@ function saveEditedDay(){
  render();
 }
 $('saveDay').addEventListener('click',saveEditedDay);
-$('cloud').addEventListener('click',()=>{
- const url=prompt("Adresse complète du Worker Cloudflare (URL https://…)");if(url===null)return;
- const token=prompt("Clé API du planning (API_TOKEN Cloudflare)");if(token===null)return;
- apiConfig={url:url.trim(),token:token.trim()};
- localStorage.setItem(apiConfigKey,JSON.stringify(apiConfig));
+const cloudDraftKey='monPlanning.cloudDraft.v1';
+function saveCloudDraft(){
+ try{
+  localStorage.setItem(cloudDraftKey,JSON.stringify({url:$('cloudUrl').value,token:$('cloudToken').value}));
+ }catch(e){}
+}
+function openCloudDialog(){
+ let draft={};
+ try{draft=JSON.parse(localStorage.getItem(cloudDraftKey)||'{}')||{}}catch(e){}
+ $('cloudUrl').value=draft.url||apiConfig?.url||'';
+ $('cloudToken').value=draft.token||apiConfig?.token||'';
+ $('cloudDialog').showModal();
+}
+$('cloud').addEventListener('click',openCloudDialog);
+$('cloudUrl').addEventListener('input',saveCloudDraft);
+$('cloudToken').addEventListener('input',saveCloudDraft);
+$('cloudCancel').addEventListener('click',()=>$('cloudDialog').close());
+$('cloudSave').addEventListener('click',()=>{
+ const url=$('cloudUrl').value.trim(),token=$('cloudToken').value.trim();
+ if(!url||!token){alert("Renseigne l'adresse du serveur et la clé de synchronisation.");return;}
+ if(!/^https:\/\//i.test(url)){alert("L'adresse doit commencer par https://");return;}
+ apiConfig={url,token};
+ try{
+  localStorage.setItem(apiConfigKey,JSON.stringify(apiConfig));
+  localStorage.removeItem(cloudDraftKey);
+ }catch(e){alert("Impossible d'enregistrer les informations sur cet appareil.");return;}
+ $('cloudDialog').close();
  syncFromCloud();
 });
 $('editForm').addEventListener('submit',e=>{e.preventDefault();saveEditedDay();});
