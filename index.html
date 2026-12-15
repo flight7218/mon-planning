@@ -44,12 +44,13 @@ dialog::backdrop{background:#10182888}
 </head>
 <body>
 <div class="app">
-<header><h1>Mon Planning</h1><p>Calendrier mensuel vertical · modifications conservées sur cet appareil</p></header>
+<header><h1>Mon Planning</h1><p>Calendrier mensuel vertical · synchronisation entre appareils</p></header>
 <section class="controls">
   <div class="field"><label for="month">MOIS</label><select id="month"></select></div>
   <div class="field"><label for="year">ANNÉE</label><select id="year"></select></div>
   <button id="today" class="secondary">Mois actuel</button>
-  <span class="status" id="status">Sauvegarde locale activée</span>
+  <button id="cloud" class="secondary">Connexion cloud</button>
+  <span class="status" id="status">Stockage local</span>
 </section>
 <div class="month-title" id="monthTitle"></div>
 <div class="legend">
@@ -90,6 +91,37 @@ const colors={
 const $=id=>document.getElementById(id);
 let selectedDate=null;
 const storageKey='monPlanning.v1';
+const apiConfigKey='monPlanning.api.v1';
+let apiConfig=null;
+try{apiConfig=JSON.parse(localStorage.getItem(apiConfigKey)||'null')}catch(e){apiConfig=null}
+function setStatus(message){$('status').textContent=message}
+async function cloudRequest(method,entry){
+ if(!apiConfig?.url||!apiConfig?.token)throw new Error('Connexion cloud non configurée');
+ const response=await fetch(apiConfig.url.replace(/\/$/,''),{
+  method,
+  headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiConfig.token},
+  ...(method==='POST'?{body:JSON.stringify(entry)}:{})
+ });
+ if(!response.ok)throw new Error('API '+response.status);
+ return response.json();
+}
+async function syncFromCloud(){
+ if(!apiConfig?.url||!apiConfig?.token)return;
+ try{
+  setStatus('Synchronisation…');
+  const rows=await cloudRequest('GET');
+  for(const row of rows){
+   const key=String(row.day_date).slice(0,10);
+   if(!overrides[key])overrides[key]={code:row.code,customTitle:row.custom_title||'',time:row.time||''};
+  }
+  localStorage.setItem(storageKey,JSON.stringify(overrides));
+  for(const [key,value] of Object.entries(overrides)){
+   await cloudRequest('POST',{day_date:key,code:value.code,custom_title:value.customTitle||'',time:value.time||''});
+  }
+  setStatus('Synchronisé avec Neon');
+  render();
+ }catch(err){setStatus('Cloud indisponible · copie locale conservée')}
+}
 let overrides={};
 try{overrides=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch(e){overrides={}}
 monthNames.forEach((m,i)=>$('month').add(new Option(m,i)));
@@ -172,6 +204,13 @@ function saveEditedDay(){
  render();
 }
 $('saveDay').addEventListener('click',saveEditedDay);
+$('cloud').addEventListener('click',()=>{
+ const url=prompt("Adresse complète du Worker Cloudflare (URL https://…)");if(url===null)return;
+ const token=prompt("Clé API du planning (API_TOKEN Cloudflare)");if(token===null)return;
+ apiConfig={url:url.trim(),token:token.trim()};
+ localStorage.setItem(apiConfigKey,JSON.stringify(apiConfig));
+ syncFromCloud();
+});
 $('editForm').addEventListener('submit',e=>{e.preventDefault();saveEditedDay();});
 $('resetDay').addEventListener('click',()=>{
  if(!selectedDate)return;const {y,m,d}=selectedDate,key=dateKey(y,m,d);delete overrides[key];save();if(apiConfig?.url&&apiConfig?.token){const base=baseAssignment(y,m,d);cloudRequest('POST',{day_date:key,code:base,custom_title:'',time:''}).then(()=>setStatus('Synchronisé avec Neon')).catch(()=>setStatus('Erreur cloud · copie locale conservée'));}$('editor').close();render();
@@ -180,6 +219,7 @@ $('cancel').addEventListener('click',()=>$('editor').close());
 $('month').addEventListener('change',render);$('year').addEventListener('change',render);
 $('today').addEventListener('click',()=>{let y=now.getFullYear();if(y<2026)y=2026;if(y>2045)y=2045;$('year').value=y;$('month').value=now.getMonth();render()});
 render();
+syncFromCloud();
 </script>
 </body>
 </html>
