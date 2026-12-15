@@ -1,0 +1,19 @@
+{
+  "name": "Mon Planning",
+  "short_name": "Mon Planning",
+  "description": "Ton planning mensuel synchronisé",
+  "start_url": "/mon-planning/",
+  "scope": "/mon-planning/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f7",
+  "theme_color": "#243447",
+  "icons": [
+    {
+      "src": "/mon-planning/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
