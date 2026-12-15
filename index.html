@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#243447">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon Planning">
+<link rel="manifest" href="/mon-planning/manifest.webmanifest">
+<link rel="icon" href="/mon-planning/icon.svg" type="image/svg+xml">
 <title>Mon Planning</title>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#111;background:#f3f5f7}
@@ -220,6 +226,14 @@ $('month').addEventListener('change',render);$('year').addEventListener('change'
 $('today').addEventListener('click',()=>{let y=now.getFullYear();if(y<2026)y=2026;if(y>2045)y=2045;$('year').value=y;$('month').value=now.getMonth();render()});
 render();
 syncFromCloud();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/mon-planning/sw.js", { scope: "/mon-planning/" })
+      .catch(error => console.error("Service worker non enregistré :", error));
+  });
+}
 </script>
 </body>
 </html>
