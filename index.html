@@ -121,11 +121,17 @@ async function cloudRequest(method,entry){
 }
 async function syncFromCloud(){
  if(!apiConfig?.url||!apiConfig?.token)return;
+ let authenticated=false;
+ $('cloudSave').textContent='Connexion…';
+ $('cloudSave').disabled=true;
+ setStatus('Connexion au cloud…');
  try{
-  $('cloudSave').textContent='Connexion…';
-  $('cloudSave').disabled=true;
-  setStatus('Synchronisation…');
   const rows=await cloudRequest('GET');
+  if(!Array.isArray(rows))throw new Error('Réponse serveur inattendue');
+  authenticated=true;
+  $('cloudSave').textContent='Connecté';
+  $('cloudSave').disabled=false;
+  setStatus('Connecté à Neon · synchronisation…');
   for(const row of rows){
    const key=String(row.day_date).slice(0,10);
    if(!overrides[key])overrides[key]={code:row.code,customTitle:row.custom_title||'',time:row.time||''};
@@ -139,8 +145,13 @@ async function syncFromCloud(){
   $('cloudSave').disabled=false;
   render();
  }catch(err){
-  setStatus('Cloud indisponible · copie locale conservée');
-  $('cloudSave').textContent='Enregistrer et synchroniser';
+  if(authenticated){
+   setStatus('Connecté · synchronisation incomplète');
+   $('cloudSave').textContent='Connecté';
+  }else{
+   setStatus('Connexion impossible · vérifie l’adresse et la clé');
+   $('cloudSave').textContent='Enregistrer et synchroniser';
+  }
   $('cloudSave').disabled=false;
  }
 }
