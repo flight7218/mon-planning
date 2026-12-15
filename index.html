@@ -155,8 +155,9 @@ async function syncFromCloud(){
   $('cloudSave').disabled=false;
  }
 }
+// Repartir sur le roulement théorique pur : aucune ancienne affectation locale ne doit le supplanter.
 let overrides={};
-try{overrides=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch(e){overrides={}}
+try{localStorage.removeItem(storageKey)}catch(e){}
 monthNames.forEach((m,i)=>$('month').add(new Option(m,i)));
 const now=new Date();
 for(let y=2026;y<=2045;y++)$('year').add(new Option(y,y));
