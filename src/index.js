@@ -51,13 +51,15 @@ export default {
       }
 
       const rows = await sql`
-        INSERT INTO planning_days (day_date, code)
-        VALUES (${body.day_date}, ${body.code})
+        INSERT INTO planning_days (day_date, code, custom_title, time)
+        VALUES (${body.day_date}, ${body.code}, ${body.custom_title || ""}, ${body.time || ""})
         ON CONFLICT (day_date)
         DO UPDATE SET
           code = EXCLUDED.code,
+          custom_title = EXCLUDED.custom_title,
+          time = EXCLUDED.time,
           updated_at = NOW()
-        RETURNING day_date, code, updated_at
+        RETURNING day_date, code, custom_title, time, updated_at
       `;
 
       return json(rows[0]);
