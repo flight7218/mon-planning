@@ -122,6 +122,8 @@ async function cloudRequest(method,entry){
 async function syncFromCloud(){
  if(!apiConfig?.url||!apiConfig?.token)return;
  try{
+  $('cloudSave').textContent='Connexion…';
+  $('cloudSave').disabled=true;
   setStatus('Synchronisation…');
   const rows=await cloudRequest('GET');
   for(const row of rows){
@@ -133,8 +135,14 @@ async function syncFromCloud(){
    await cloudRequest('POST',{day_date:key,code:value.code,custom_title:value.customTitle||'',time:value.time||''});
   }
   setStatus('Synchronisé avec Neon');
+  $('cloudSave').textContent='Connecté';
+  $('cloudSave').disabled=false;
   render();
- }catch(err){setStatus('Cloud indisponible · copie locale conservée')}
+ }catch(err){
+  setStatus('Cloud indisponible · copie locale conservée');
+  $('cloudSave').textContent='Enregistrer et synchroniser';
+  $('cloudSave').disabled=false;
+ }
 }
 let overrides={};
 try{overrides=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch(e){overrides={}}
@@ -230,8 +238,8 @@ function loadCloudFields(){
  $('cloudUrl').value=apiConfig?.url||draft.url||'';
  $('cloudToken').value=apiConfig?.token||draft.token||'';
 }
-$('cloudUrl').addEventListener('input',saveCloudDraft);
-$('cloudToken').addEventListener('input',saveCloudDraft);
+$('cloudUrl').addEventListener('input',()=>{saveCloudDraft();$('cloudSave').textContent='Enregistrer et synchroniser';});
+$('cloudToken').addEventListener('input',()=>{saveCloudDraft();$('cloudSave').textContent='Enregistrer et synchroniser';});
 $('cloudSave').addEventListener('click',()=>{
  const url=$('cloudUrl').value.trim(),token=$('cloudToken').value.trim();
  saveCloudDraft();
