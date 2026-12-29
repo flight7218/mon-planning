@@ -84,8 +84,6 @@ dialog::backdrop{background:#10182888}
   <h2 id="editTitle">Modifier la journée</h2>
   <p id="editDate"></p>
   <div class="field"><label for="assignment">AFFECTATION</label><select id="assignment"></select></div>
-  <div class="field" id="customFields" hidden><label for="customTitle">INTITULÉ DU RENDEZ-VOUS</label><input id="customTitle" maxlength="80" placeholder="Ex. Rendez-vous entreprise"></div>
-  <div class="field" id="timeFields" hidden><label for="psTime" id="timeLabel">HEURE</label><input id="psTime" type="time"></div>
   <section class="appt-panel" aria-label="Rendez-vous complémentaires"><h3>Rendez-vous de cette journée</h3><div class="appt-list" id="apptList"></div><div class="appt-form"><label class="appt-field" for="apptTitle">INTITULÉ DU RENDEZ-VOUS<input id="apptTitle" maxlength="80" placeholder="Ex. Formation, réunion…"></label><label class="appt-field" for="apptTime">HEURE DU RENDEZ-VOUS<input id="apptTime" type="time" aria-label="Heure du rendez-vous"></label><button type="button" id="addAppt">Ajouter</button></div><div class="appt-hint" id="apptHint">Jusqu’à six rendez-vous, quelle que soit la position de la journée.</div></section>
   
   <div class="actions">
@@ -236,18 +234,8 @@ function openEditor(y,m,d){
  $('editTitle').textContent='Modifier la journée';
  $('editDate').textContent=`${weekdays[new Date(y,m,d).getDay()]} ${d} ${monthNames[m]} ${y}`;
  $('assignment').value=entry.code;
- $('customTitle').value=entry.customTitle||'';
- $('psTime').value=entry.time||'';
- renderAppointments();
- updateCustomFields();$('editor').showModal();
+ renderAppointments();$('editor').showModal();
 }
-function updateCustomFields(){
- const ps=$('assignment').value==='PS ASA16';
- $('customFields').hidden=true;
- $('timeFields').hidden=!ps;
- $('timeLabel').textContent='HEURE';
-}
-$('assignment').addEventListener('change',updateCustomFields);
 function saveEditedDay(){
  if(!selectedDate)return;
  const {y,m,d}=selectedDate,key=dateKey(y,m,d),code=$('assignment').value;
@@ -264,7 +252,7 @@ function saveEditedDay(){
   alert("Indique l’intitulé du rendez-vous avant de l’enregistrer.");
   return;
  }
- const value={code,customTitle:'',time:code==='PS ASA16'?$('psTime').value:'',appointments};
+ const value={code,customTitle:'',time:'',appointments};
  const previous=overrides[key];
  if(code===baseAssignment(y,m,d)&&!value.time&&!value.appointments.length)delete overrides[key];else overrides[key]=value;
  if(!save()){
