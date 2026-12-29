@@ -274,7 +274,7 @@ let editingAppointmentIndex=null;
 function renderAppointments(){
  if(!selectedDate)return;const entry=getEntry(selectedDate.y,selectedDate.m,selectedDate.d),list=$('apptList');list.innerHTML='';
  entry.appointments.forEach((appt,index)=>{const item=document.createElement('div');item.className='appt-item';const label=document.createElement('span');label.textContent=(appt.time?appt.time+' · ':'')+appt.title;
- const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Modifier';edit.addEventListener('click',()=>{editingAppointmentIndex=index;$('apptTitle').value=appt.title;$('apptTime').value=appt.time||'';$('addAppt').textContent='Enregistrer';$('apptHint').textContent='Modifie le rendez-vous puis enregistre.';});
+ const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Modifier';edit.addEventListener('click',()=>{editingAppointmentIndex=index;$('apptTitle').value=appt.title;$('apptTime').value=appt.time||'';$('addAppt').disabled=false;$('addAppt').textContent='Enregistrer';$('apptHint').textContent='Modifie le rendez-vous puis enregistre.';});
  const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='Supprimer';del.addEventListener('click',()=>{changeAppointments(items=>items.filter((_,i)=>i!==index));if(editingAppointmentIndex===index)resetAppointmentForm();});item.append(label,edit,del);list.append(item);});
  $('apptHint').textContent=entry.appointments.length+' sur 6 rendez-vous programmés.';$('addAppt').disabled=entry.appointments.length>=6&&editingAppointmentIndex===null;
 }
