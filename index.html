@@ -252,7 +252,19 @@ function saveEditedDay(){
  if(!selectedDate)return;
  const {y,m,d}=selectedDate,key=dateKey(y,m,d),code=$('assignment').value;
  const current=getEntry(y,m,d);
- const value={code,customTitle:'',time:code==='PS ASA16'?$('psTime').value:'',appointments:current.appointments||[]};
+ const appointments=(current.appointments||[]).slice();
+ const pendingTitle=$('apptTitle').value.trim();
+ const pendingTime=$('apptTime').value;
+ if(pendingTitle){
+  const appointment={title:pendingTitle,time:pendingTime};
+  if(editingAppointmentIndex!==null)appointments[editingAppointmentIndex]=appointment;
+  else if(appointments.length<6)appointments.push(appointment);
+  else{alert('Tu as déjà six rendez-vous pour cette journée.');return;}
+ }else if(pendingTime){
+  alert("Indique l’intitulé du rendez-vous avant de l’enregistrer.");
+  return;
+ }
+ const value={code,customTitle:'',time:code==='PS ASA16'?$('psTime').value:'',appointments};
  const previous=overrides[key];
  if(code===baseAssignment(y,m,d)&&!value.time&&!value.appointments.length)delete overrides[key];else overrides[key]=value;
  if(!save()){
