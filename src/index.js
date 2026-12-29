@@ -75,12 +75,14 @@ export default {
             parsed.getUTCMonth() !== month - 1 ||
             parsed.getUTCDate() !== day;
         })() ||
-        typeof body.code !== "string" ||
-        body.code.length > 40 ||
-        (body.custom_title !== undefined &&
-          (typeof body.custom_title !== "string" || body.custom_title.length > 160)) ||
-        (body.time !== undefined &&
-          (typeof body.time !== "string" || !/^$|^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(body.time)))
+        (request.method === "POST" && (
+          typeof body.code !== "string" ||
+          body.code.length > 40 ||
+          (body.custom_title !== undefined &&
+            (typeof body.custom_title !== "string" || body.custom_title.length > 160)) ||
+          (body.time !== undefined &&
+            (typeof body.time !== "string" || !/^$|^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(body.time)))
+        ))
       ) {
         return json({ error: "Données invalides" }, 400);
       }
