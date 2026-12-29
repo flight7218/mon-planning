@@ -155,9 +155,13 @@ async function syncFromCloud(){
   $('cloudSave').disabled=false;
  }
 }
-// Repartir sur le roulement théorique pur : aucune ancienne affectation locale ne doit le supplanter.
+// Recharger les modifications propres à cet appareil. Le cloud complètera ensuite
+// les dates absentes ; les modifications locales non synchronisées restent prioritaires.
 let overrides={};
-try{localStorage.removeItem(storageKey)}catch(e){}
+try{
+ const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
+ if(saved && typeof saved==='object' && !Array.isArray(saved)) overrides=saved;
+}catch(e){overrides={}}
 monthNames.forEach((m,i)=>$('month').add(new Option(m,i)));
 const now=new Date();
 for(let y=2026;y<=2045;y++)$('year').add(new Option(y,y));
