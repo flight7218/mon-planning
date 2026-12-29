@@ -104,10 +104,18 @@ const colors={
 };
 const $=id=>document.getElementById(id);
 let selectedDate=null;
-const storageKey='monPlanning.v1';
 const apiConfigKey='monPlanning.api.v1';
 let apiConfig=null;
 try{apiConfig=JSON.parse(localStorage.getItem(apiConfigKey)||'null')}catch(e){apiConfig=null}
+// Local cache is namespaced per sync key so switching accounts on one device
+// can never upload one person's cached edits into another person's planning.
+function localStorageKey(token){
+ let hash=2166136261;
+ const value=token||'local';
+ for(let i=0;i<value.length;i++) hash=Math.imul(hash^value.charCodeAt(i),16777619);
+ return 'monPlanning.v1.'+(hash>>>0).toString(16);
+}
+let storageKey=localStorageKey(apiConfig?.token);
 function setStatus(message){$('status').textContent=message}
 async function cloudRequest(method,entry){
  if(!apiConfig?.url||!apiConfig?.token)throw new Error('Connexion cloud non configurée');
@@ -157,11 +165,13 @@ async function syncFromCloud(){
 }
 // Recharger les modifications propres à cet appareil. Le cloud complètera ensuite
 // les dates absentes ; les modifications locales non synchronisées restent prioritaires.
-let overrides={};
-try{
- const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
- if(saved && typeof saved==='object' && !Array.isArray(saved)) overrides=saved;
-}catch(e){overrides={}}
+function loadOverrides(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
+  return saved && typeof saved==='object' && !Array.isArray(saved) ? saved : {};
+ }catch(e){return {}}
+}
+let overrides=loadOverrides();
 monthNames.forEach((m,i)=>$('month').add(new Option(m,i)));
 const now=new Date();
 for(let y=2026;y<=2045;y++)$('year').add(new Option(y,y));
@@ -245,7 +255,8 @@ function saveEditedDay(){
 $('saveDay').addEventListener('click',saveEditedDay);
 function saveCloudDraft(){
  try{
-  localStorage.setItem(cloudDraftKey,JSON.stringify({url:$('cloudUrl').value,token:$('cloudToken').value}));
+  // Keep only the server address in the temporary draft, never the secret key.
+  localStorage.setItem(cloudDraftKey,JSON.stringify({url:$('cloudUrl').value}));
  }catch(e){}
 }
 const cloudDraftKey='monPlanning.cloudDraft.v1';
@@ -253,7 +264,8 @@ function loadCloudFields(){
  let draft={};
  try{draft=JSON.parse(localStorage.getItem(cloudDraftKey)||'{}')||{}}catch(e){}
  $('cloudUrl').value=apiConfig?.url||draft.url||'';
- $('cloudToken').value=apiConfig?.token||draft.token||'';
+ $('cloudToken').value=apiConfig?.token||'';
+ try{localStorage.removeItem(cloudDraftKey)}catch(e){}
 }
 $('cloudUrl').addEventListener('input',()=>{saveCloudDraft();$('cloudSave').textContent='Enregistrer et synchroniser';});
 $('cloudToken').addEventListener('input',()=>{saveCloudDraft();$('cloudSave').textContent='Enregistrer et synchroniser';});
@@ -262,7 +274,11 @@ $('cloudSave').addEventListener('click',()=>{
  saveCloudDraft();
  if(!url||!token){alert("Renseigne l'adresse du serveur et la clé de synchronisation.");return;}
  if(!/^https:\/\//i.test(url)){alert("L'adresse doit commencer par https://");return;}
+ const previousToken=apiConfig?.token||'';
  apiConfig={url,token};
+ storageKey=localStorageKey(token);
+ if(token!==previousToken) overrides=loadOverrides();
+ render();
  try{
   localStorage.setItem(apiConfigKey,JSON.stringify(apiConfig));
   localStorage.removeItem(cloudDraftKey);
