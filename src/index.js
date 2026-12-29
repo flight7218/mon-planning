@@ -2,8 +2,13 @@ import { neon } from "@neondatabase/serverless";
 
 export default {
   async fetch(request, env) {
+    // The published application is hosted on this GitHub Pages origin.
+    // Do not grant browser access to arbitrary websites.
+    const allowedOrigin = "https://flight7218.github.io";
+    const requestOrigin = request.headers.get("Origin") || "";
     const cors = {
-      "Access-Control-Allow-Origin": "*",
+      ...(requestOrigin === allowedOrigin ? { "Access-Control-Allow-Origin": allowedOrigin } : {}),
+      "Vary": "Origin",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization"
     };
@@ -63,6 +68,13 @@ export default {
       if (
         typeof body.day_date !== "string" ||
         !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(body.day_date) ||
+        (() => {
+          const [year, month, day] = body.day_date.split("-").map(Number);
+          const parsed = new Date(Date.UTC(year, month - 1, day));
+          return parsed.getUTCFullYear() !== year ||
+            parsed.getUTCMonth() !== month - 1 ||
+            parsed.getUTCDate() !== day;
+        })() ||
         typeof body.code !== "string" ||
         body.code.length > 40 ||
         (body.custom_title !== undefined &&
