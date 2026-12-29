@@ -38,7 +38,7 @@ button.secondary{background:#e9edf2;color:#111}
 .daydate{font-size:14px}
 .daydate.is-today,.daydate.is-today .weekday{color:#d00000;font-weight:bold}
 .weekday{color:#667085;font-size:12px;margin-left:6px}
-.assignment{position:relative;border:1px solid #d6dbe1;border-radius:6px;padding:7px 25px 7px 9px;text-align:center;font-weight:bold;font-size:13px;min-height:32px;display:flex;align-items:center;justify-content:center;white-space:normal;color:#000}.appt-indicator{position:absolute;right:4px;top:4px;width:19px;height:19px;min-height:0;padding:0;border-radius:50%;background:#243447;color:#fff;font-size:10px;line-height:19px;text-align:center}.appt-panel{border-top:1px solid #e4e8ed;margin-top:16px;padding-top:14px}.appt-panel h3{font-size:14px;margin:0 0 9px}.appt-list{display:flex;flex-direction:column;gap:7px}.appt-item{display:flex;align-items:center;gap:7px;padding:8px;background:#f6f8fa;border-radius:7px;font-size:13px}.appt-item span{flex:1;min-width:0;overflow-wrap:anywhere}.appt-item button{padding:6px 8px;font-size:12px}.appt-form{display:grid;grid-template-columns:minmax(0,1fr) 105px auto;gap:7px;margin-top:10px}.appt-form input{min-width:0;width:100%;padding:9px;border:1px solid #cbd2da;border-radius:7px}.appt-form button{padding:8px 10px}.appt-hint{font-size:11px;color:#667085;margin-top:7px}.modal{max-height:88vh;overflow:auto}
+.assignment{position:relative;border:1px solid #d6dbe1;border-radius:6px;padding:7px 25px 7px 9px;text-align:center;font-weight:bold;font-size:13px;min-height:32px;display:flex;align-items:center;justify-content:center;white-space:normal;color:#000}.appt-indicator{position:absolute;right:4px;top:4px;width:19px;height:19px;min-height:0;padding:0;border-radius:50%;background:#243447;color:#fff;font-size:10px;line-height:19px;text-align:center}.appt-panel{border-top:1px solid #e4e8ed;margin-top:16px;padding-top:14px}.appt-panel h3{font-size:14px;margin:0 0 9px}.appt-list{display:flex;flex-direction:column;gap:7px}.appt-item{display:flex;align-items:center;gap:7px;padding:8px;background:#f6f8fa;border-radius:7px;font-size:13px}.appt-item span{flex:1;min-width:0;overflow-wrap:anywhere}.appt-item button{padding:6px 8px;font-size:12px}.appt-form{display:grid;grid-template-columns:minmax(0,1fr) 125px auto;gap:7px;margin-top:10px;align-items:end}.appt-field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11px;color:#4b5563;font-weight:bold}.appt-form input{min-width:0;width:100%;padding:9px;border:1px solid #cbd2da;border-radius:7px}.appt-form button{padding:8px 10px}.appt-hint{font-size:11px;color:#667085;margin-top:7px}.modal{max-height:88vh;overflow:auto}
 .edit{width:32px;height:30px;padding:0;background:#eef1f5;color:#111;font-size:17px}
 .empty{color:#667085;text-align:center;padding:35px}
 .note{padding:0 24px 22px;color:#667085;font-size:12px;line-height:1.5}
@@ -86,7 +86,7 @@ dialog::backdrop{background:#10182888}
   <div class="field"><label for="assignment">AFFECTATION</label><select id="assignment"></select></div>
   <div class="field" id="customFields" hidden><label for="customTitle">INTITULÉ DU RENDEZ-VOUS</label><input id="customTitle" maxlength="80" placeholder="Ex. Rendez-vous entreprise"></div>
   <div class="field" id="timeFields" hidden><label for="psTime" id="timeLabel">HEURE</label><input id="psTime" type="time"></div>
-  <section class="appt-panel" aria-label="Rendez-vous complémentaires"><h3>Rendez-vous de cette journée</h3><div class="appt-list" id="apptList"></div><div class="appt-form"><input id="apptTitle" maxlength="80" placeholder="Intitulé du rendez-vous"><input id="apptTime" type="time" aria-label="Heure du rendez-vous"><button type="button" id="addAppt">Ajouter</button></div><div class="appt-hint" id="apptHint">Jusqu’à six rendez-vous, quelle que soit la position de la journée.</div></section>
+  <section class="appt-panel" aria-label="Rendez-vous complémentaires"><h3>Rendez-vous de cette journée</h3><div class="appt-list" id="apptList"></div><div class="appt-form"><label class="appt-field" for="apptTitle">INTITULÉ DU RENDEZ-VOUS<input id="apptTitle" maxlength="80" placeholder="Ex. Formation, réunion…"></label><label class="appt-field" for="apptTime">HEURE DU RENDEZ-VOUS<input id="apptTime" type="time" aria-label="Heure du rendez-vous"></label><button type="button" id="addAppt">Ajouter</button></div><div class="appt-hint" id="apptHint">Jusqu’à six rendez-vous, quelle que soit la position de la journée.</div></section>
   
   <div class="actions">
     <button type="button" class="secondary" id="resetDay">Rétablir le roulement</button>
@@ -245,7 +245,7 @@ function updateCustomFields(){
  const ps=$('assignment').value==='PS ASA16';
  $('customFields').hidden=true;
  $('timeFields').hidden=!ps;
- $('timeLabel').textContent='HEURE DU PS ASA16';
+ $('timeLabel').textContent='HEURE';
 }
 $('assignment').addEventListener('change',updateCustomFields);
 function saveEditedDay(){
