@@ -9,7 +9,7 @@ export default {
     const cors = {
       ...(requestOrigin === allowedOrigin ? { "Access-Control-Allow-Origin": allowedOrigin } : {}),
       "Vary": "Origin",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization"
     };
 
@@ -23,7 +23,7 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
 
-    if (!["GET", "POST"].includes(request.method)) {
+    if (!["GET", "POST", "DELETE"].includes(request.method)) {
       return json({ error: "Méthode non autorisée" }, 405);
     }
 
@@ -83,6 +83,14 @@ export default {
           (typeof body.time !== "string" || !/^$|^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(body.time)))
       ) {
         return json({ error: "Données invalides" }, 400);
+      }
+
+      if (request.method === "DELETE") {
+        await sql`
+          DELETE FROM planning_days_by_user
+          WHERE owner_id = ${ownerId} AND day_date = ${body.day_date}
+        `;
+        return json({ success: true, day_date: body.day_date });
       }
 
       const rows = await sql`
