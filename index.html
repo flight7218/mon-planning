@@ -59,7 +59,7 @@ dialog::backdrop{background:#10182888}
 .modal{padding:20px}
 .modal h2{margin:0 0 5px;font-size:19px}
 .modal p{margin:0 0 16px;color:#667085;font-size:13px}
-.modal .field{margin:12px 0}
+.modal .field{margin:12px 0}.assignment-save{align-self:flex-start;margin-top:3px}
 .modal select,.modal input{width:100%;min-width:0;padding:10px;border:1px solid #cbd2da;border-radius:7px}
 .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 @media(max-width:520px){body{padding:0}.app{border-radius:0;min-height:100vh}.controls{padding:15px}.days{padding:0 15px 20px}.month-title,.legend{padding-left:15px;padding-right:15px}.day{grid-template-columns:minmax(0,1fr) 112px 32px;gap:7px}.daydate{font-size:13px}.weekday{display:block;margin:3px 0 0}.status{width:100%;margin:0}}
@@ -88,9 +88,9 @@ dialog::backdrop{background:#10182888}
 <dialog id="editor">
 <form method="dialog" class="modal" id="editForm">
   <h2 id="editTitle">Modifier la journée</h2><p id="editDate"></p>
-  <div class="field"><label for="assignment">AFFECTATION</label><select id="assignment"></select></div>
+  <div class="field"><label for="assignment">AFFECTATION</label><select id="assignment"></select><button type="button" id="saveDay" class="assignment-save">Enregistrer</button></div>
   <section class="appt-panel" aria-label="Rendez-vous complémentaires"><h3>Rendez-vous de cette journée</h3><div class="appt-list" id="apptList"></div><div class="appt-form"><label class="appt-field" for="apptTitle">INTITULÉ DU RENDEZ-VOUS<input id="apptTitle" maxlength="80" placeholder="Ex. Formation, réunion…"></label><label class="appt-field" for="apptTime">HEURE DU RENDEZ-VOUS<input id="apptTime" type="time" aria-label="Heure du rendez-vous"></label><button type="button" id="addAppt">Ajouter</button></div><div class="appt-hint" id="apptHint">Jusqu’à six rendez-vous, quelle que soit la position de la journée.</div></section>
-  <div class="actions"><button type="button" class="secondary" id="resetDay">Rétablir le roulement</button><button type="button" class="secondary" id="cancel">Fermer</button><button type="button" id="saveDay">Enregistrer</button></div>
+  <div class="actions"><button type="button" class="secondary" id="resetDay">Rétablir le roulement</button><button type="button" class="secondary" id="cancel">Fermer</button></div>
 </form>
 </dialog>
 <script>
