@@ -104,17 +104,25 @@ const colors={
 };
 const $=id=>document.getElementById(id);
 let selectedDate=null;
-const storageKey='monPlanning.v1';
 const apiConfigKey='monPlanning.api.v1';
 let apiConfig=null;
 try{apiConfig=JSON.parse(localStorage.getItem(apiConfigKey)||'null')}catch(e){apiConfig=null}
+// Local cache is namespaced per sync key so switching accounts on one device
+// can never upload one person's cached edits into another person's planning.
+function localStorageKey(token){
+ let hash=2166136261;
+ const value=token||'local';
+ for(let i=0;i<value.length;i++) hash=Math.imul(hash^value.charCodeAt(i),16777619);
+ return 'monPlanning.v1.'+(hash>>>0).toString(16);
+}
+let storageKey=localStorageKey(apiConfig?.token);
 function setStatus(message){$('status').textContent=message}
 async function cloudRequest(method,entry){
  if(!apiConfig?.url||!apiConfig?.token)throw new Error('Connexion cloud non configurée');
  const response=await fetch(apiConfig.url.replace(/\/$/,''),{
   method,
   headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiConfig.token},
-  ...(method==='POST'?{body:JSON.stringify(entry)}:{})
+  ...(['POST','DELETE'].includes(method)?{body:JSON.stringify(entry)}:{})
  });
  if(!response.ok)throw new Error('API '+response.status);
  return response.json();
@@ -155,9 +163,15 @@ async function syncFromCloud(){
   $('cloudSave').disabled=false;
  }
 }
-// Repartir sur le roulement théorique pur : aucune ancienne affectation locale ne doit le supplanter.
-let overrides={};
-try{localStorage.removeItem(storageKey)}catch(e){}
+// Recharger les modifications propres à cet appareil. Le cloud complètera ensuite
+// les dates absentes ; les modifications locales non synchronisées restent prioritaires.
+function loadOverrides(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
+  return saved && typeof saved==='object' && !Array.isArray(saved) ? saved : {};
+ }catch(e){return {}}
+}
+let overrides=loadOverrides();
 monthNames.forEach((m,i)=>$('month').add(new Option(m,i)));
 const now=new Date();
 for(let y=2026;y<=2045;y++)$('year').add(new Option(y,y));
@@ -231,8 +245,10 @@ function saveEditedDay(){
   return;
  }
  if(apiConfig?.url&&apiConfig?.token){
-  cloudRequest('POST',{day_date:key,code:value.code,custom_title:value.customTitle||'',time:value.time||''})
-   .then(()=>setStatus('Synchronisé avec Neon'))
+  const sync = code===baseAssignment(y,m,d)&&code!=='Rendez-vous'
+   ? cloudRequest('DELETE',{day_date:key})
+   : cloudRequest('POST',{day_date:key,code:value.code,custom_title:value.customTitle||'',time:value.time||''});
+  sync.then(()=>setStatus('Synchronisé avec Neon'))
    .catch(()=>setStatus('Erreur cloud · copie locale conservée'));
  }
  $('editor').close();
@@ -241,7 +257,8 @@ function saveEditedDay(){
 $('saveDay').addEventListener('click',saveEditedDay);
 function saveCloudDraft(){
  try{
-  localStorage.setItem(cloudDraftKey,JSON.stringify({url:$('cloudUrl').value,token:$('cloudToken').value}));
+  // Keep only the server address in the temporary draft, never the secret key.
+  localStorage.setItem(cloudDraftKey,JSON.stringify({url:$('cloudUrl').value}));
  }catch(e){}
 }
 const cloudDraftKey='monPlanning.cloudDraft.v1';
@@ -249,7 +266,8 @@ function loadCloudFields(){
  let draft={};
  try{draft=JSON.parse(localStorage.getItem(cloudDraftKey)||'{}')||{}}catch(e){}
  $('cloudUrl').value=apiConfig?.url||draft.url||'';
- $('cloudToken').value=apiConfig?.token||draft.token||'';
+ $('cloudToken').value=apiConfig?.token||'';
+ try{localStorage.removeItem(cloudDraftKey)}catch(e){}
 }
 $('cloudUrl').addEventListener('input',()=>{saveCloudDraft();$('cloudSave').textContent='Enregistrer et synchroniser';});
 $('cloudToken').addEventListener('input',()=>{saveCloudDraft();$('cloudSave').textContent='Enregistrer et synchroniser';});
@@ -258,7 +276,11 @@ $('cloudSave').addEventListener('click',()=>{
  saveCloudDraft();
  if(!url||!token){alert("Renseigne l'adresse du serveur et la clé de synchronisation.");return;}
  if(!/^https:\/\//i.test(url)){alert("L'adresse doit commencer par https://");return;}
+ const previousToken=apiConfig?.token||'';
  apiConfig={url,token};
+ storageKey=localStorageKey(token);
+ if(token!==previousToken) overrides=loadOverrides();
+ render();
  try{
   localStorage.setItem(apiConfigKey,JSON.stringify(apiConfig));
   localStorage.removeItem(cloudDraftKey);
@@ -268,7 +290,16 @@ $('cloudSave').addEventListener('click',()=>{
 loadCloudFields();
 $('editForm').addEventListener('submit',e=>{e.preventDefault();saveEditedDay();});
 $('resetDay').addEventListener('click',()=>{
- if(!selectedDate)return;const {y,m,d}=selectedDate,key=dateKey(y,m,d);delete overrides[key];save();if(apiConfig?.url&&apiConfig?.token){const base=baseAssignment(y,m,d);cloudRequest('POST',{day_date:key,code:base,custom_title:'',time:''}).then(()=>setStatus('Synchronisé avec Neon')).catch(()=>setStatus('Erreur cloud · copie locale conservée'));}$('editor').close();render();
+ if(!selectedDate)return;
+ const {y,m,d}=selectedDate,key=dateKey(y,m,d),previous=overrides[key];
+ delete overrides[key];
+ if(!save()){if(previous)overrides[key]=previous;return;}
+ if(apiConfig?.url&&apiConfig?.token){
+  cloudRequest('DELETE',{day_date:key})
+   .then(()=>setStatus('Synchronisé avec Neon'))
+   .catch(()=>setStatus('Erreur cloud · copie locale conservée'));
+ }
+ $('editor').close();render();
 });
 $('cancel').addEventListener('click',()=>$('editor').close());
 $('month').addEventListener('change',render);$('year').addEventListener('change',render);
