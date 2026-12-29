@@ -36,6 +36,7 @@ button.secondary{background:#e9edf2;color:#111}
 .days{padding:0 24px 24px}
 .day{display:grid;grid-template-columns:minmax(0,1fr) 150px 36px;gap:12px;align-items:center;min-height:48px;border-top:1px solid #edf0f3}
 .daydate{font-size:14px}
+.daydate.is-today,.daydate.is-today .weekday{color:#d00000;font-weight:bold}
 .weekday{color:#667085;font-size:12px;margin-left:6px}
 .assignment{border:1px solid #d6dbe1;border-radius:6px;padding:7px 9px;text-align:center;font-weight:bold;font-size:13px;min-height:32px;display:flex;align-items:center;justify-content:center;white-space:normal;color:#000}
 .edit{width:32px;height:30px;padding:0;background:#eef1f5;color:#111;font-size:17px}
@@ -202,6 +203,7 @@ function save(){
 function render(){
  const y=Number($('year').value),m=Number($('month').value);
  const count=new Date(y,m+1,0).getDate();
+ const today=new Date();
  $('monthTitle').textContent=`${monthNames[m]} ${y} · ${count} jours`;
  $('days').innerHTML='';
  for(let d=1;d<=count;d++){
@@ -209,6 +211,7 @@ function render(){
   const label=entry.code==='Rendez-vous'?`${entry.customTitle||'Rendez-vous'}${entry.time?' · '+entry.time:''}`:(entry.code==='PS ASA16'?(entry.time?`PS ASA16 · ${entry.time}`:'PS ASA16'):entry.code);
   const row=document.createElement('div');row.className='day';
   const dateEl=document.createElement('div');dateEl.className='daydate';
+  if(date.getFullYear()===today.getFullYear()&&date.getMonth()===today.getMonth()&&date.getDate()===today.getDate())dateEl.classList.add('is-today');
   dateEl.innerHTML=`<strong>${String(d).padStart(2,'0')}</strong><span class="weekday">${weekdays[date.getDay()]}</span>`;
   const assignment=document.createElement('div');assignment.className='assignment';assignment.textContent=label;assignment.style.background=bg(entry);
   const btn=document.createElement('button');btn.className='edit';btn.type='button';btn.textContent='✎';btn.setAttribute('aria-label','Modifier '+key);
@@ -303,8 +306,10 @@ $('resetDay').addEventListener('click',()=>{
 });
 $('cancel').addEventListener('click',()=>$('editor').close());
 $('month').addEventListener('change',render);$('year').addEventListener('change',render);
-$('today').addEventListener('click',()=>{let y=now.getFullYear();if(y<2026)y=2026;if(y>2045)y=2045;$('year').value=y;$('month').value=now.getMonth();render()});
+$('today').addEventListener('click',()=>{const today=new Date();let y=today.getFullYear();if(y<2026)y=2026;if(y>2045)y=2045;$('year').value=y;$('month').value=today.getMonth();render()});
 render();
+function scheduleMidnightRefresh(){const current=new Date();const next=new Date(current.getFullYear(),current.getMonth(),current.getDate()+1,0,0,1);setTimeout(()=>{render();scheduleMidnightRefresh()},next-current)}
+scheduleMidnightRefresh();
 syncFromCloud();
 </script>
 <script>
