@@ -22,8 +22,28 @@ export default {
       return json({ error: "Méthode non autorisée" }, 405);
     }
 
-    if (request.headers.get("Authorization") !== `Bearer ${env.API_TOKEN}`) {
+    // Each secret maps to one isolated data partition. Keep the existing
+    // API_TOKEN as the owner's credential; never send either secret to a client.
+    const bearer = request.headers.get("Authorization") || "";
+    const token = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
+    let ownerId = null;
+
+    if (token && env.API_TOKEN && token === env.API_TOKEN) {
+      ownerId = "principal";
+    } else if (
+      token &&
+      env.COLLEAGUE_API_TOKEN &&
+      token === env.COLLEAGUE_API_TOKEN
+    ) {
+      ownerId = "collegue";
+    }
+
+    if (!ownerId) {
       return json({ error: "Accès refusé" }, 401);
+    }
+
+    if (!env.DATABASE_URL) {
+      return json({ error: "Configuration serveur incomplète" }, 500);
     }
 
     try {
@@ -32,28 +52,33 @@ export default {
       if (request.method === "GET") {
         const rows = await sql`
           SELECT day_date, code, custom_title, time, updated_at
-          FROM planning_days
+          FROM planning_days_by_user
+          WHERE owner_id = ${ownerId}
           ORDER BY day_date
         `;
         return json(rows);
       }
 
       const body = await request.json();
-
       if (
         typeof body.day_date !== "string" ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(body.day_date) ||
+        !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.day_date) ||
         typeof body.code !== "string" ||
-            (body.custom_title !== undefined && typeof body.custom_title !== "string") ||
-            (body.time !== undefined && typeof body.time !== "string")
+        body.code.length > 40 ||
+        (body.custom_title !== undefined &&
+          (typeof body.custom_title !== "string" || body.custom_title.length > 160)) ||
+        (body.time !== undefined &&
+          (typeof body.time !== "string" || !/^$|^([01]\\d|2[0-3]):[0-5]\\d$/.test(body.time)))
       ) {
         return json({ error: "Données invalides" }, 400);
       }
 
       const rows = await sql`
-        INSERT INTO planning_days (day_date, code, custom_title, time)
-        VALUES (${body.day_date}, ${body.code}, ${body.custom_title || ""}, ${body.time || ""})
-        ON CONFLICT (day_date)
+        INSERT INTO planning_days_by_user
+          (owner_id, day_date, code, custom_title, time)
+        VALUES
+          (${ownerId}, ${body.day_date}, ${body.code}, ${body.custom_title || ""}, ${body.time || ""})
+        ON CONFLICT (owner_id, day_date)
         DO UPDATE SET
           code = EXCLUDED.code,
           custom_title = EXCLUDED.custom_title,
@@ -64,6 +89,7 @@ export default {
 
       return json(rows[0]);
     } catch (error) {
+      // Do not return database details or credentials to clients.
       return json({ error: "Erreur serveur" }, 500);
     }
   }
