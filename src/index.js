@@ -62,13 +62,13 @@ export default {
       const body = await request.json();
       if (
         typeof body.day_date !== "string" ||
-        !/^\\d{4}-\\d{2}-\\d{2}$/.test(body.day_date) ||
+        !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(body.day_date) ||
         typeof body.code !== "string" ||
         body.code.length > 40 ||
         (body.custom_title !== undefined &&
           (typeof body.custom_title !== "string" || body.custom_title.length > 160)) ||
         (body.time !== undefined &&
-          (typeof body.time !== "string" || !/^$|^([01]\\d|2[0-3]):[0-5]\\d$/.test(body.time)))
+          (typeof body.time !== "string" || !/^$|^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(body.time)))
       ) {
         return json({ error: "Données invalides" }, 400);
       }
