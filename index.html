@@ -29,7 +29,6 @@ button.secondary{background:#e9edf2;color:#111}
 .cloud-settings{align-items:stretch;background:#f8fafc}
 .cloud-field{flex:1;min-width:220px}
 .cloud-field input{width:100%;min-width:0;padding:10px 12px;border:1px solid #cbd2da;border-radius:8px;background:#fff;color:#111}
-
 .month-title{padding:17px 24px 8px;font-size:18px;font-weight:bold}
 .legend{display:flex;gap:8px;flex-wrap:wrap;padding:0 24px 15px}
 .chip{font-size:11px;padding:5px 8px;border-radius:5px;border:1px solid #d6dbe1;color:#111}
@@ -38,8 +37,21 @@ button.secondary{background:#e9edf2;color:#111}
 .daydate{font-size:14px}
 .daydate.is-today,.daydate.is-today .weekday{color:#d00000;font-weight:bold}
 .weekday{color:#667085;font-size:12px;margin-left:6px}
-.assignment{position:relative;border:1px solid #d6dbe1;border-radius:6px;padding:7px 25px 7px 9px;text-align:center;font-weight:bold;font-size:13px;min-height:32px;display:flex;align-items:center;justify-content:center;white-space:normal;color:#000}.appt-indicator{position:absolute;right:4px;top:4px;width:19px;height:19px;min-height:0;padding:0;border-radius:50%;background:#243447;color:#fff;font-size:10px;line-height:19px;text-align:center}.appt-panel{border-top:1px solid #e4e8ed;margin-top:16px;padding-top:14px}.appt-panel h3{font-size:14px;margin:0 0 9px}.appt-list{display:flex;flex-direction:column;gap:7px}.appt-item{display:flex;align-items:center;gap:7px;padding:8px;background:#f6f8fa;border-radius:7px;font-size:13px}.appt-item span{flex:1;min-width:0;overflow-wrap:anywhere}.appt-item button{padding:6px 8px;font-size:12px}.appt-form{display:grid;grid-template-columns:minmax(0,1fr) 125px auto;gap:7px;margin-top:10px;align-items:end}.appt-field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11px;color:#4b5563;font-weight:bold}.appt-form input{min-width:0;width:100%;padding:9px;border:1px solid #cbd2da;border-radius:7px}.appt-form button{padding:8px 10px}.appt-hint{font-size:11px;color:#667085;margin-top:7px}.modal{max-height:88vh;overflow:auto}
+.assignment{position:relative;border:1px solid #d6dbe1;border-radius:6px;padding:7px 25px 7px 9px;text-align:center;font-weight:bold;font-size:13px;min-height:32px;display:flex;align-items:center;justify-content:center;white-space:normal;color:#000}
+.appt-indicator{position:absolute;right:4px;top:4px;width:19px;height:19px;min-height:0;padding:0;border-radius:50%;background:#243447;color:#fff;font-size:10px;line-height:19px;text-align:center}
+.appt-panel{border-top:1px solid #e4e8ed;margin-top:16px;padding-top:14px}
+.appt-panel h3{font-size:14px;margin:0 0 9px}
+.appt-list{display:flex;flex-direction:column;gap:7px}
+.appt-item{display:flex;align-items:center;gap:7px;padding:8px;background:#f6f8fa;border-radius:7px;font-size:13px}
+.appt-item span{flex:1;min-width:0;overflow-wrap:anywhere}
+.appt-item button{padding:6px 8px;font-size:12px}
+.appt-form{display:grid;grid-template-columns:minmax(0,1fr) 125px auto;gap:7px;margin-top:10px;align-items:end}
+.appt-field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11px;color:#4b5563;font-weight:bold}
+.appt-form input{min-width:0;width:100%;padding:9px;border:1px solid #cbd2da;border-radius:7px}
+.appt-form button{padding:8px 10px}
+.appt-hint{font-size:11px;color:#667085;margin-top:7px}
 .edit{width:32px;height:30px;padding:0;background:#eef1f5;color:#111;font-size:17px}
+.modal{max-height:88vh;overflow:auto}
 .empty{color:#667085;text-align:center;padding:35px}
 .note{padding:0 24px 22px;color:#667085;font-size:12px;line-height:1.5}
 dialog{border:0;border-radius:12px;padding:0;width:min(420px,calc(100% - 28px));box-shadow:0 15px 50px #0003}
@@ -69,28 +81,16 @@ dialog::backdrop{background:#10182888}
 </section>
 <div class="month-title" id="monthTitle"></div>
 <div class="legend">
- <span class="chip" style="background:#fff1a8">RH</span>
- <span class="chip" style="background:#d9c0a3">ASA</span>
- <span class="chip" style="background:#bfe3c4">CA · RC · CET · F</span>
- <span class="chip" style="background:#bcd8f4">PS</span>
- <span class="chip" style="background:#e6e8eb">Rendez-vous</span>
+ <span class="chip" style="background:#fff1a8">RH</span><span class="chip" style="background:#d9c0a3">ASA</span><span class="chip" style="background:#bfe3c4">CA · RC · CET · F</span><span class="chip" style="background:#bcd8f4">PS</span><span class="chip" style="background:#e6e8eb">Rendez-vous</span>
 </div>
 <main class="days" id="days"></main>
-
 </div>
-
 <dialog id="editor">
 <form method="dialog" class="modal" id="editForm">
-  <h2 id="editTitle">Modifier la journée</h2>
-  <p id="editDate"></p>
+  <h2 id="editTitle">Modifier la journée</h2><p id="editDate"></p>
   <div class="field"><label for="assignment">AFFECTATION</label><select id="assignment"></select></div>
   <section class="appt-panel" aria-label="Rendez-vous complémentaires"><h3>Rendez-vous de cette journée</h3><div class="appt-list" id="apptList"></div><div class="appt-form"><label class="appt-field" for="apptTitle">INTITULÉ DU RENDEZ-VOUS<input id="apptTitle" maxlength="80" placeholder="Ex. Formation, réunion…"></label><label class="appt-field" for="apptTime">HEURE DU RENDEZ-VOUS<input id="apptTime" type="time" aria-label="Heure du rendez-vous"></label><button type="button" id="addAppt">Ajouter</button></div><div class="appt-hint" id="apptHint">Jusqu’à six rendez-vous, quelle que soit la position de la journée.</div></section>
-  
-  <div class="actions">
-    <button type="button" class="secondary" id="resetDay">Rétablir le roulement</button>
-    <button type="button" class="secondary" id="cancel">Annuler</button>
-    <button type="button" id="saveDay">Enregistrer</button>
-  </div>
+  <div class="actions"><button type="button" class="secondary" id="resetDay">Rétablir le roulement</button><button type="button" class="secondary" id="cancel">Annuler</button><button type="button" id="saveDay">Enregistrer</button></div>
 </form>
 </dialog>
 <script>
@@ -98,254 +98,50 @@ const monthNames=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Ao
 const weekdays=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const choices=['A','B','A 3x8','B 3x8','RH','CA','RC','ASA16','ASA13','ASA15','PS ASA16','M','CET','F'];
 const cycle=['B','B','B','RH','RH','RH','A','A','A'];
-const colors={
- 'RH':'#fff1a8','ASA16':'#d9c0a3','ASA13':'#d9c0a3','ASA15':'#d9c0a3',
- 'CA':'#bfe3c4','RC':'#bfe3c4','CET':'#bfe3c4','F':'#bfe3c4','PS ASA16':'#bcd8f4'
-};
+const colors={'RH':'#fff1a8','ASA16':'#d9c0a3','ASA13':'#d9c0a3','ASA15':'#d9c0a3','CA':'#bfe3c4','RC':'#bfe3c4','CET':'#bfe3c4','F':'#bfe3c4','PS ASA16':'#bcd8f4'};
 const $=id=>document.getElementById(id);
-let selectedDate=null;
+let selectedDate=null,editingAppointmentIndex=null;
 const apiConfigKey='monPlanning.api.v1';
-let apiConfig=null;
-try{apiConfig=JSON.parse(localStorage.getItem(apiConfigKey)||'null')}catch(e){apiConfig=null}
-// Local cache is namespaced per sync key so switching accounts on one device
-// can never upload one person's cached edits into another person's planning.
-function localStorageKey(token){
- let hash=2166136261;
- const value=token||'local';
- for(let i=0;i<value.length;i++) hash=Math.imul(hash^value.charCodeAt(i),16777619);
- return 'monPlanning.v1.'+(hash>>>0).toString(16);
-}
+let apiConfig=null;try{apiConfig=JSON.parse(localStorage.getItem(apiConfigKey)||'null')}catch(e){apiConfig=null}
+function localStorageKey(token){let hash=2166136261;const value=token||'local';for(let i=0;i<value.length;i++)hash=Math.imul(hash^value.charCodeAt(i),16777619);return 'monPlanning.v1.'+(hash>>>0).toString(16)}
 let storageKey=localStorageKey(apiConfig?.token);
 function setStatus(message){$('status').textContent=message}
-async function cloudRequest(method,entry){
- if(!apiConfig?.url||!apiConfig?.token)throw new Error('Connexion cloud non configurée');
- const response=await fetch(apiConfig.url.replace(/\/$/,''),{
-  method,
-  headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiConfig.token},
-  ...(['POST','DELETE'].includes(method)?{body:JSON.stringify(entry)}:{})
- });
- if(!response.ok)throw new Error('API '+response.status);
- return response.json();
-}
-async function syncFromCloud(){
- if(!apiConfig?.url||!apiConfig?.token)return;
- let authenticated=false;
- $('cloudSave').textContent='Connexion…';
- $('cloudSave').disabled=true;
- setStatus('Connexion au cloud…');
- try{
-  const rows=await cloudRequest('GET');
-  if(!Array.isArray(rows))throw new Error('Réponse serveur inattendue');
-  authenticated=true;
-  $('cloudSave').textContent='Connecté';
-  $('cloudSave').disabled=false;
-  setStatus('Connecté à Neon · synchronisation…');
-  for(const row of rows){
-   const key=String(row.day_date).slice(0,10);
-   if(!overrides[key])overrides[key]=normalizeEntry(key,{code:row.code,customTitle:row.custom_title||'',time:row.time||'',appointments:row.appointments||[]});
-  }
-  localStorage.setItem(storageKey,JSON.stringify(overrides));
-  for(const [key,value] of Object.entries(overrides)){
-   await cloudRequest('POST',{day_date:key,code:value.code,custom_title:'',time:value.time||'',appointments:value.appointments||[]});
-  }
-  setStatus('Synchronisé avec Neon');
-  $('cloudSave').textContent='Connecté';
-  $('cloudSave').disabled=false;
-  render();
- }catch(err){
-  if(authenticated){
-   setStatus('Connecté · synchronisation incomplète');
-   $('cloudSave').textContent='Connecté';
-  }else{
-   setStatus('Connexion impossible · vérifie l’adresse et la clé');
-   $('cloudSave').textContent='Enregistrer et synchroniser';
-  }
-  $('cloudSave').disabled=false;
- }
-}
-// Recharger les modifications propres à cet appareil. Le cloud complètera ensuite
-// les dates absentes ; les modifications locales non synchronisées restent prioritaires.
-function loadOverrides(){
- try{
-  const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
-  return saved && typeof saved==='object' && !Array.isArray(saved) ? saved : {};
- }catch(e){return {}}
-}
+async function cloudRequest(method,entry){if(!apiConfig?.url||!apiConfig?.token)throw new Error('Connexion cloud non configurée');const response=await fetch(apiConfig.url.replace(/\/$/,''),{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiConfig.token},...(['POST','DELETE'].includes(method)?{body:JSON.stringify(entry)}:{})});if(!response.ok)throw new Error('API '+response.status);return response.json()}
+async function syncFromCloud(){if(!apiConfig?.url||!apiConfig?.token)return;let authenticated=false;$('cloudSave').textContent='Connexion…';$('cloudSave').disabled=true;setStatus('Connexion au cloud…');try{const rows=await cloudRequest('GET');if(!Array.isArray(rows))throw new Error('Réponse serveur inattendue');authenticated=true;$('cloudSave').textContent='Connecté';$('cloudSave').disabled=false;setStatus('Connecté à Neon · synchronisation…');for(const row of rows){const key=String(row.day_date).slice(0,10);if(!overrides[key])overrides[key]=normalizeEntry(key,{code:row.code,customTitle:row.custom_title||'',time:row.time||'',appointments:row.appointments||[]})}localStorage.setItem(storageKey,JSON.stringify(overrides));for(const [key,value] of Object.entries(overrides)){await cloudRequest('POST',{day_date:key,code:value.code,custom_title:'',time:value.time||'',appointments:value.appointments||[]})}setStatus('Synchronisé avec Neon');$('cloudSave').textContent='Connecté';$('cloudSave').disabled=false;render()}catch(err){if(authenticated){setStatus('Connecté · synchronisation incomplète');$('cloudSave').textContent='Connecté'}else{setStatus('Connexion impossible · vérifie l’adresse et la clé');$('cloudSave').textContent='Enregistrer et synchroniser'}$('cloudSave').disabled=false}}
+function loadOverrides(){try{const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');return saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{}}catch(e){return {}}}
 let overrides=loadOverrides();
 monthNames.forEach((m,i)=>$('month').add(new Option(m,i)));
-const now=new Date();
-for(let y=2026;y<=2045;y++)$('year').add(new Option(y,y));
-$('month').value=now.getMonth();$('year').value=Math.max(2026,Math.min(2045,now.getFullYear()));
+const now=new Date();for(let y=2026;y<=2045;y++)$('year').add(new Option(y,y));$('month').value=now.getMonth();$('year').value=Math.max(2026,Math.min(2045,now.getFullYear()));
 choices.forEach(c=>$('assignment').add(new Option(c,c)));
 function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
-function baseAssignment(y,m,d){
- const start=Date.UTC(2026,0,1), current=Date.UTC(y,m,d);
- const diff=Math.round((current-start)/86400000);
- return cycle[((diff%9)+9)%9];
-}
-function normalizeEntry(key,value){
- const [y,month,day]=key.split('-').map(Number),base=baseAssignment(y,month-1,day);
- let appointments=Array.isArray(value.appointments)?value.appointments.slice(0,6):[];
- let code=value.code||base;
- if(code==='Rendez-vous'){
-  if(!appointments.length&&(value.customTitle||value.time))appointments=[{title:value.customTitle||'Rendez-vous',time:value.time||''}];
-  code=base;
- }
- return {code,time:value.time||'',appointments};
-}
-function getEntry(y,m,d){
- const key=dateKey(y,m,d);
- return overrides[key]?normalizeEntry(key,overrides[key]):{code:baseAssignment(y,m,d),time:'',appointments:[]};
-}
+function baseAssignment(y,m,d){const start=Date.UTC(2026,0,1),current=Date.UTC(y,m,d),diff=Math.round((current-start)/86400000);return cycle[((diff%9)+9)%9]}
+function normalizeEntry(key,value){const [y,month,day]=key.split('-').map(Number),base=baseAssignment(y,month-1,day);let appointments=Array.isArray(value.appointments)?value.appointments.slice(0,6):[];let code=value.code||base;if(code==='Rendez-vous'){if(!appointments.length&&(value.customTitle||value.time))appointments=[{title:value.customTitle||'Rendez-vous',time:value.time||''}];code=base}return {code,time:value.time||'',appointments}}
+function getEntry(y,m,d){const key=dateKey(y,m,d);return overrides[key]?normalizeEntry(key,overrides[key]):{code:baseAssignment(y,m,d),time:'',appointments:[]}}
 function bg(entry){return entry.code==='Rendez-vous'?'#e6e8eb':(colors[entry.code]||'#ffffff')}
-function save(){
- try{
-  localStorage.setItem(storageKey,JSON.stringify(overrides));
-  $('status').textContent='Modifications enregistrées sur cet appareil';
-  return true;
- }catch(err){
-  $('status').textContent='Attention : sauvegarde locale indisponible';
-  alert("Le navigateur bloque la sauvegarde locale. Essaie d'ouvrir le fichier avec Chrome ou Edge, puis autorise le stockage des données pour cette page.");
-  return false;
- }
-}
-function render(){
- const y=Number($('year').value),m=Number($('month').value);
- const count=new Date(y,m+1,0).getDate();
- const today=new Date();
- $('monthTitle').textContent=`${monthNames[m]} ${y} · ${count} jours`;
- $('days').innerHTML='';
- for(let d=1;d<=count;d++){
-  const date=new Date(y,m,d), entry=getEntry(y,m,d), key=dateKey(y,m,d);
-  const label=entry.code==='PS ASA16'?(entry.time?`PS ASA16 · ${entry.time}`:'PS ASA16'):entry.code;
-  const row=document.createElement('div');row.className='day';
-  const dateEl=document.createElement('div');dateEl.className='daydate';
-  if(date.getFullYear()===today.getFullYear()&&date.getMonth()===today.getMonth()&&date.getDate()===today.getDate())dateEl.classList.add('is-today');
-  dateEl.innerHTML=`<strong>${String(d).padStart(2,'0')}</strong><span class="weekday">${weekdays[date.getDay()]}</span>`;
-  const assignment=document.createElement('div');assignment.className='assignment';assignment.textContent=label;assignment.style.background=bg(entry);
-  if(entry.appointments.length){const mark=document.createElement('button');mark.type='button';mark.className='appt-indicator';mark.textContent=String(entry.appointments.length);mark.title=entry.appointments.length+' rendez-vous';mark.setAttribute('aria-label','Afficher les rendez-vous de '+key);mark.addEventListener('click',e=>{e.stopPropagation();openEditor(y,m,d)});assignment.append(mark);}
-  const btn=document.createElement('button');btn.className='edit';btn.type='button';btn.textContent='✎';btn.setAttribute('aria-label','Modifier '+key);
-  btn.addEventListener('click',()=>openEditor(y,m,d));
-  row.append(dateEl,assignment,btn);$('days').append(row);
- }
-}
-function openEditor(y,m,d){
- selectedDate={y,m,d};const entry=getEntry(y,m,d);
- $('editTitle').textContent='Modifier la journée';
- $('editDate').textContent=`${weekdays[new Date(y,m,d).getDay()]} ${d} ${monthNames[m]} ${y}`;
- $('assignment').value=entry.code;
- renderAppointments();$('editor').showModal();
-}
-function saveEditedDay(){
- if(!selectedDate)return;
- const {y,m,d}=selectedDate,key=dateKey(y,m,d),code=$('assignment').value;
- const current=getEntry(y,m,d);
- const appointments=(current.appointments||[]).slice();
- const pendingTitle=$('apptTitle').value.trim();
- const pendingTime=$('apptTime').value;
- if(pendingTitle){
-  const appointment={title:pendingTitle,time:pendingTime};
-  if(editingAppointmentIndex!==null)appointments[editingAppointmentIndex]=appointment;
-  else if(appointments.length<6)appointments.push(appointment);
-  else{alert('Tu as déjà six rendez-vous pour cette journée.');return;}
- }else if(pendingTime){
-  alert("Indique l’intitulé du rendez-vous avant de l’enregistrer.");
-  return;
- }
- const value={code,customTitle:'',time:'',appointments};
- const previous=overrides[key];
- if(code===baseAssignment(y,m,d)&&!value.time&&!value.appointments.length)delete overrides[key];else overrides[key]=value;
- if(!save()){
-  if(previous)overrides[key]=previous;else delete overrides[key];
-  return;
- }
- if(apiConfig?.url&&apiConfig?.token){
-  const sync = !overrides[key]
-   ? cloudRequest('DELETE',{day_date:key})
-   : cloudRequest('POST',{day_date:key,code:value.code,custom_title:'',time:value.time||'',appointments:value.appointments||[]});
-  sync.then(()=>setStatus('Synchronisé avec Neon'))
-   .catch(()=>setStatus('Erreur cloud · copie locale conservée'));
- }
- $('editor').close();
- render();
-}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(overrides));setStatus('Modifications enregistrées sur cet appareil');return true}catch(err){setStatus('Attention : sauvegarde locale indisponible');alert("Le navigateur bloque la sauvegarde locale. Essaie d'ouvrir le planning avec Chrome ou Edge et autorise le stockage des données.");return false}}
+function syncDate(key,value){if(!apiConfig?.url||!apiConfig?.token)return;const request=value?cloudRequest('POST',{day_date:key,code:value.code,custom_title:'',time:value.time||'',appointments:value.appointments||[]}):cloudRequest('DELETE',{day_date:key});request.then(()=>setStatus('Synchronisé avec Neon')).catch(()=>setStatus('Erreur cloud · copie locale conservée'))}
+function render(){const y=Number($('year').value),m=Number($('month').value),count=new Date(y,m+1,0).getDate(),today=new Date();$('monthTitle').textContent=`${monthNames[m]} ${y} · ${count} jours`;$('days').innerHTML='';for(let d=1;d<=count;d++){const date=new Date(y,m,d),entry=getEntry(y,m,d),key=dateKey(y,m,d),row=document.createElement('div');row.className='day';const dateEl=document.createElement('div');dateEl.className='daydate';if(date.getFullYear()===today.getFullYear()&&date.getMonth()===today.getMonth()&&date.getDate()===today.getDate())dateEl.classList.add('is-today');dateEl.innerHTML=`<strong>${String(d).padStart(2,'0')}</strong><span class="weekday">${weekdays[date.getDay()]}</span>`;const assignment=document.createElement('div');assignment.className='assignment';assignment.textContent=entry.code;assignment.style.background=bg(entry);if(entry.appointments.length){const mark=document.createElement('button');mark.type='button';mark.className='appt-indicator';mark.textContent=String(entry.appointments.length);mark.title=entry.appointments.length+' rendez-vous';mark.setAttribute('aria-label','Afficher les rendez-vous de '+key);mark.addEventListener('click',e=>{e.stopPropagation();openEditor(y,m,d)});assignment.append(mark)}const btn=document.createElement('button');btn.className='edit';btn.type='button';btn.textContent='✎';btn.setAttribute('aria-label','Modifier '+key);btn.addEventListener('click',()=>openEditor(y,m,d));row.append(dateEl,assignment,btn);$('days').append(row)}}
+function openEditor(y,m,d){selectedDate={y,m,d};editingAppointmentIndex=null;resetAppointmentForm();const entry=getEntry(y,m,d);$('editTitle').textContent='Modifier la journée';$('editDate').textContent=`${weekdays[new Date(y,m,d).getDay()]} ${d} ${monthNames[m]} ${y}`;$('assignment').value=entry.code;renderAppointments();$('editor').showModal()}
+// Cette sauvegarde ne lit jamais les champs de rendez-vous : elle change uniquement l'affectation et conserve les rendez-vous déjà enregistrés.
+function saveEditedDay(){if(!selectedDate)return;const {y,m,d}=selectedDate,key=dateKey(y,m,d),code=$('assignment').value,current=getEntry(y,m,d);const value={code,time:'',appointments:(current.appointments||[]).slice()};const previous=overrides[key];if(code===baseAssignment(y,m,d)&&!value.appointments.length)delete overrides[key];else overrides[key]=value;if(!save()){if(previous)overrides[key]=previous;else delete overrides[key];return}syncDate(key,overrides[key]||null);$('editor').close();render()}
 $('saveDay').addEventListener('click',saveEditedDay);
-let editingAppointmentIndex=null;
-function renderAppointments(){
- if(!selectedDate)return;const entry=getEntry(selectedDate.y,selectedDate.m,selectedDate.d),list=$('apptList');list.innerHTML='';
- entry.appointments.forEach((appt,index)=>{const item=document.createElement('div');item.className='appt-item';const label=document.createElement('span');label.textContent=(appt.time?appt.time+' · ':'')+appt.title;
- const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Modifier';edit.addEventListener('click',()=>{editingAppointmentIndex=index;$('apptTitle').value=appt.title;$('apptTime').value=appt.time||'';$('addAppt').disabled=false;$('addAppt').textContent='Enregistrer';$('apptHint').textContent='Modifie le rendez-vous puis enregistre.';});
- const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='Supprimer';del.addEventListener('click',()=>{changeAppointments(items=>items.filter((_,i)=>i!==index));if(editingAppointmentIndex===index)resetAppointmentForm();});item.append(label,edit,del);list.append(item);});
- $('apptHint').textContent=entry.appointments.length+' sur 6 rendez-vous programmés.';$('addAppt').disabled=entry.appointments.length>=6&&editingAppointmentIndex===null;
-}
-function resetAppointmentForm(){editingAppointmentIndex=null;$('apptTitle').value='';$('apptTime').value='';$('addAppt').textContent='Ajouter';}
-function changeAppointments(mutator){if(!selectedDate)return;const {y,m,d}=selectedDate,key=dateKey(y,m,d),previous=overrides[key],entry=getEntry(y,m,d),appointments=mutator((entry.appointments||[]).slice());if(appointments.length>6)return;
- if(appointments.length||entry.code!==baseAssignment(y,m,d)||entry.time)overrides[key]={code:entry.code,time:entry.time||'',appointments};else delete overrides[key];
- if(!save()){if(previous)overrides[key]=previous;else delete overrides[key];return;}
- if(apiConfig?.url&&apiConfig?.token){const value=overrides[key],sync=value?cloudRequest('POST',{day_date:key,code:value.code,custom_title:'',time:value.time||'',appointments:value.appointments||[]}):cloudRequest('DELETE',{day_date:key});sync.then(()=>setStatus('Synchronisé avec Neon')).catch(()=>setStatus('Erreur cloud · copie locale conservée'));}
- renderAppointments();render();}
-$('addAppt').addEventListener('click',()=>{const title=$('apptTitle').value.trim(),time=$('apptTime').value;if(!title){alert('Indique un intitulé pour le rendez-vous.');return;}changeAppointments(items=>{const value={title,time};if(editingAppointmentIndex!==null)items[editingAppointmentIndex]=value;else if(items.length<6)items.push(value);return items;});resetAppointmentForm();renderAppointments();});
-function saveCloudDraft(){
- try{
-  // Keep only the server address in the temporary draft, never the secret key.
-  localStorage.setItem(cloudDraftKey,JSON.stringify({url:$('cloudUrl').value}));
- }catch(e){}
-}
+function renderAppointments(){if(!selectedDate)return;const entry=getEntry(selectedDate.y,selectedDate.m,selectedDate.d),list=$('apptList');list.innerHTML='';entry.appointments.forEach((appt,index)=>{const item=document.createElement('div');item.className='appt-item';const label=document.createElement('span');label.textContent=(appt.time?appt.time+' · ':'')+appt.title;const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Modifier';edit.addEventListener('click',()=>{editingAppointmentIndex=index;$('apptTitle').value=appt.title;$('apptTime').value=appt.time||'';$('addAppt').disabled=false;$('addAppt').textContent='Enregistrer';$('apptHint').textContent='Modifie le rendez-vous puis enregistre.'});const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='Supprimer';del.addEventListener('click',()=>{changeAppointments(items=>items.filter((_,i)=>i!==index));if(editingAppointmentIndex===index)resetAppointmentForm()});item.append(label,edit,del);list.append(item)});$('apptHint').textContent=entry.appointments.length+' sur 6 rendez-vous programmés.';$('addAppt').disabled=entry.appointments.length>=6&&editingAppointmentIndex===null}
+function resetAppointmentForm(){editingAppointmentIndex=null;$('apptTitle').value='';$('apptTime').value='';$('addAppt').textContent='Ajouter'}
+function changeAppointments(mutator){if(!selectedDate)return;const {y,m,d}=selectedDate,key=dateKey(y,m,d),previous=overrides[key],entry=getEntry(y,m,d),appointments=mutator((entry.appointments||[]).slice());if(appointments.length>6)return;if(appointments.length||entry.code!==baseAssignment(y,m,d))overrides[key]={code:entry.code,time:'',appointments};else delete overrides[key];if(!save()){if(previous)overrides[key]=previous;else delete overrides[key];return}syncDate(key,overrides[key]||null);renderAppointments();render()}
+$('addAppt').addEventListener('click',()=>{const title=$('apptTitle').value.trim(),time=$('apptTime').value;if(!title){alert('Indique un intitulé pour le rendez-vous.');return}changeAppointments(items=>{const value={title,time};if(editingAppointmentIndex!==null)items[editingAppointmentIndex]=value;else if(items.length<6)items.push(value);return items});resetAppointmentForm();renderAppointments()});
+function saveCloudDraft(){try{localStorage.setItem(cloudDraftKey,JSON.stringify({url:$('cloudUrl').value}))}catch(e){}}
 const cloudDraftKey='monPlanning.cloudDraft.v1';
-function loadCloudFields(){
- let draft={};
- try{draft=JSON.parse(localStorage.getItem(cloudDraftKey)||'{}')||{}}catch(e){}
- $('cloudUrl').value=apiConfig?.url||draft.url||'';
- $('cloudToken').value=apiConfig?.token||'';
- try{localStorage.removeItem(cloudDraftKey)}catch(e){}
-}
-$('cloudUrl').addEventListener('input',()=>{saveCloudDraft();$('cloudSave').textContent='Enregistrer et synchroniser';});
-$('cloudToken').addEventListener('input',()=>{saveCloudDraft();$('cloudSave').textContent='Enregistrer et synchroniser';});
-$('cloudSave').addEventListener('click',()=>{
- const url=$('cloudUrl').value.trim(),token=$('cloudToken').value.trim();
- saveCloudDraft();
- if(!url||!token){alert("Renseigne l'adresse du serveur et la clé de synchronisation.");return;}
- if(!/^https:\/\//i.test(url)){alert("L'adresse doit commencer par https://");return;}
- const previousToken=apiConfig?.token||'';
- apiConfig={url,token};
- storageKey=localStorageKey(token);
- if(token!==previousToken) overrides=loadOverrides();
- render();
- try{
-  localStorage.setItem(apiConfigKey,JSON.stringify(apiConfig));
-  localStorage.removeItem(cloudDraftKey);
- }catch(e){alert("Impossible d'enregistrer les informations sur cet appareil.");return;}
- syncFromCloud();
-});
+function loadCloudFields(){let draft={};try{draft=JSON.parse(localStorage.getItem(cloudDraftKey)||'{}')||{}}catch(e){}$('cloudUrl').value=apiConfig?.url||draft.url||'';$('cloudToken').value=apiConfig?.token||'';try{localStorage.removeItem(cloudDraftKey)}catch(e){}}
+$('cloudUrl').addEventListener('input',()=>{saveCloudDraft();$('cloudSave').textContent='Enregistrer et synchroniser'});$('cloudToken').addEventListener('input',()=>{saveCloudDraft();$('cloudSave').textContent='Enregistrer et synchroniser'});
+$('cloudSave').addEventListener('click',()=>{const url=$('cloudUrl').value.trim(),token=$('cloudToken').value.trim();saveCloudDraft();if(!url||!token){alert("Renseigne l'adresse du serveur et la clé de synchronisation.");return}if(!/^https:\/\//i.test(url)){alert("L'adresse doit commencer par https://");return}const previousToken=apiConfig?.token||'';apiConfig={url,token};storageKey=localStorageKey(token);if(token!==previousToken)overrides=loadOverrides();render();try{localStorage.setItem(apiConfigKey,JSON.stringify(apiConfig));localStorage.removeItem(cloudDraftKey)}catch(e){alert("Impossible d'enregistrer les informations sur cet appareil.");return}syncFromCloud()});
 loadCloudFields();
-$('editForm').addEventListener('submit',e=>{e.preventDefault();saveEditedDay();});
-$('resetDay').addEventListener('click',()=>{
- if(!selectedDate)return;
- const {y,m,d}=selectedDate,key=dateKey(y,m,d),previous=overrides[key],current=getEntry(y,m,d);
- const appointments=current.appointments||[];
- if(appointments.length)overrides[key]={code:baseAssignment(y,m,d),time:'',appointments};else delete overrides[key];
- if(!save()){if(previous)overrides[key]=previous;else delete overrides[key];return;}
- if(apiConfig?.url&&apiConfig?.token){
-  const sync=overrides[key]?cloudRequest('POST',{day_date:key,code:overrides[key].code,custom_title:'',time:'',appointments}):cloudRequest('DELETE',{day_date:key});
-  sync.then(()=>setStatus('Synchronisé avec Neon')).catch(()=>setStatus('Erreur cloud · copie locale conservée'));
- }
- $('editor').close();render();
-});
-$('cancel').addEventListener('click',()=>$('editor').close());
-$('month').addEventListener('change',render);$('year').addEventListener('change',render);
-$('today').addEventListener('click',()=>{const today=new Date();let y=today.getFullYear();if(y<2026)y=2026;if(y>2045)y=2045;$('year').value=y;$('month').value=today.getMonth();render()});
-render();
-function scheduleMidnightRefresh(){const current=new Date();const next=new Date(current.getFullYear(),current.getMonth(),current.getDate()+1,0,0,1);setTimeout(()=>{render();scheduleMidnightRefresh()},next-current)}
-scheduleMidnightRefresh();
-syncFromCloud();
+$('editForm').addEventListener('submit',e=>{e.preventDefault();saveEditedDay()});
+$('resetDay').addEventListener('click',()=>{if(!selectedDate)return;const {y,m,d}=selectedDate,key=dateKey(y,m,d),previous=overrides[key],current=getEntry(y,m,d),appointments=current.appointments||[];if(appointments.length)overrides[key]={code:baseAssignment(y,m,d),time:'',appointments};else delete overrides[key];if(!save()){if(previous)overrides[key]=previous;else delete overrides[key];return}syncDate(key,overrides[key]||null);$('editor').close();render()});
+$('cancel').addEventListener('click',()=>$('editor').close());$('month').addEventListener('change',render);$('year').addEventListener('change',render);$('today').addEventListener('click',()=>{const today=new Date();let y=today.getFullYear();if(y<2026)y=2026;if(y>2045)y=2045;$('year').value=y;$('month').value=today.getMonth();render()});
+render();function scheduleMidnightRefresh(){const current=new Date(),next=new Date(current.getFullYear(),current.getMonth(),current.getDate()+1,0,0,1);setTimeout(()=>{render();scheduleMidnightRefresh()},next-current)}scheduleMidnightRefresh();syncFromCloud();
 </script>
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/mon-planning/sw.js", { scope: "/mon-planning/" })
-      .catch(error => console.error("Service worker non enregistré :", error));
-  });
-}
+if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/mon-planning/sw.js",{scope:"/mon-planning/"}).catch(error=>console.error("Service worker non enregistré :",error))})}
 </script>
 </body>
 </html>
