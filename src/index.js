@@ -26,6 +26,50 @@ export default {
 
     try {
       const sql = neon(env.DATABASE_URL);
+      const path = new URL(request.url).pathname.replace(/\/$/, "");
+      if (path.endsWith("/periods")) {
+        if (request.method === "GET") {
+          const rows = await sql`
+            SELECT period_id AS id, period_type AS type, name,
+                   start_date::text AS start, end_date::text AS "end", updated_at
+            FROM planning_periods_by_user
+            WHERE owner_id = ${ownerId}
+            ORDER BY start_date, name
+          `;
+          return json(rows);
+        }
+        const body = await request.json();
+        if (typeof body.id !== "string" || body.id.length < 1 || body.id.length > 100) {
+          return json({ error: "Identifiant de période invalide" }, 400);
+        }
+        if (request.method === "DELETE") {
+          await sql`DELETE FROM planning_periods_by_user WHERE owner_id = ${ownerId} AND period_id = ${body.id}`;
+          return json({ success: true, id: body.id });
+        }
+        const validDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && (() => {
+          const [year, month, day] = value.split("-").map(Number);
+          const parsed = new Date(Date.UTC(year, month - 1, day));
+          return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
+        })();
+        if (!["astreinte", "divers1", "divers2"].includes(body.type) ||
+            typeof body.name !== "string" || body.name.length > 60 ||
+            !validDate(body.start) || !validDate(body.end) || body.end < body.start) {
+          return json({ error: "Données de période invalides" }, 400);
+        }
+        const rows = await sql`
+          INSERT INTO planning_periods_by_user
+            (owner_id, period_id, period_type, name, start_date, end_date)
+          VALUES (${ownerId}, ${body.id}, ${body.type}, ${body.name}, ${body.start}, ${body.end})
+          ON CONFLICT (owner_id, period_id)
+          DO UPDATE SET period_type = EXCLUDED.period_type, name = EXCLUDED.name,
+                        start_date = EXCLUDED.start_date, end_date = EXCLUDED.end_date,
+                        updated_at = NOW()
+          RETURNING period_id AS id, period_type AS type, name,
+                    start_date::text AS start, end_date::text AS "end", updated_at
+        `;
+        return json(rows[0]);
+      }
+
       if (request.method === "GET") {
         const rows = await sql`
           SELECT day_date, code, custom_title, time, appointments, updated_at
@@ -36,7 +80,7 @@ export default {
         return json(rows);
       }
       const body = await request.json();
-      const validDate = typeof body.day_date === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(body.day_date) && (() => {
+      const validDate = typeof body.day_date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.day_date) && (() => {
         const [year, month, day] = body.day_date.split("-").map(Number);
         const parsed = new Date(Date.UTC(year, month - 1, day));
         return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
@@ -62,12 +106,8 @@ export default {
         INSERT INTO planning_days_by_user (owner_id, day_date, code, custom_title, time, appointments)
         VALUES (${ownerId}, ${body.day_date}, ${body.code}, ${body.custom_title || ""}, ${body.time || ""}, ${JSON.stringify(body.appointments || [])}::jsonb)
         ON CONFLICT (owner_id, day_date)
-        DO UPDATE SET
-          code = EXCLUDED.code,
-          custom_title = EXCLUDED.custom_title,
-          time = EXCLUDED.time,
-          appointments = EXCLUDED.appointments,
-          updated_at = NOW()
+        DO UPDATE SET code = EXCLUDED.code, custom_title = EXCLUDED.custom_title,
+                      time = EXCLUDED.time, appointments = EXCLUDED.appointments, updated_at = NOW()
         RETURNING day_date, code, custom_title, time, appointments, updated_at
       `;
       return json(rows[0]);
