@@ -95,6 +95,7 @@ dialog::backdrop{background:#10182888}
   <div class="actions"><button type="button" class="secondary" id="resetDay">Rétablir le roulement</button><button type="button" class="secondary" id="cancel">Fermer</button></div>
 </form>
 </dialog>
+<dialog id="eventsDialog"><form method="dialog" class="modal" id="eventsForm"><h2>Gestion des événements</h2><p>Ajoute une période. Les repères sont des lignes verticales et suivent les changements de mois.</p><div class="field"><label for="eventType">TYPE</label><select id="eventType"><option value="astreinte">Astreinte — gris</option><option value="divers1">Événement divers 1 — bleu</option><option value="divers2">Événement divers 2 — violet</option></select></div><div class="field"><label for="eventName">INTITULÉ</label><input id="eventName" maxlength="60" placeholder="Ex. Astreinte"></div><div class="field"><label for="eventStart">DATE DE DÉBUT</label><input id="eventStart" type="date" required></div><div class="field"><label for="eventEnd">DATE DE FIN</label><input id="eventEnd" type="date" required></div><div class="actions"><button type="button" class="secondary" id="cancelEvents">Fermer</button><button type="button" id="saveEvent">Enregistrer la période</button></div><h3 style="font-size:14px;margin:18px 0 8px">Périodes enregistrées</h3><div id="eventList" class="event-list"></div></form></dialog>
 <script>
 const monthNames=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const weekdays=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
@@ -161,6 +162,6 @@ render();function scheduleMidnightRefresh(){const current=new Date(),next=new Da
 if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/mon-planning/sw.js",{scope:"/mon-planning/"}).catch(error=>console.error("Service worker non enregistré :",error))})}
 </script>
 
-<dialog id="eventsDialog"><form method="dialog" class="modal" id="eventsForm"><h2>Gestion des événements</h2><p>Ajoute une période. Les repères sont des lignes verticales et suivent les changements de mois.</p><div class="field"><label for="eventType">TYPE</label><select id="eventType"><option value="astreinte">Astreinte — gris</option><option value="divers1">Événement divers 1 — bleu</option><option value="divers2">Événement divers 2 — violet</option></select></div><div class="field"><label for="eventName">INTITULÉ</label><input id="eventName" maxlength="60" placeholder="Ex. Astreinte"></div><div class="field"><label for="eventStart">DATE DE DÉBUT</label><input id="eventStart" type="date" required></div><div class="field"><label for="eventEnd">DATE DE FIN</label><input id="eventEnd" type="date" required></div><div class="actions"><button type="button" class="secondary" id="cancelEvents">Fermer</button><button type="button" id="saveEvent">Enregistrer la période</button></div><h3 style="font-size:14px;margin:18px 0 8px">Périodes enregistrées</h3><div id="eventList" class="event-list"></div></form></dialog>
+
 </body>
 </html>
