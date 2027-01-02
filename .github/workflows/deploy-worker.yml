@@ -9,13 +9,20 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/deploy-worker.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "wrangler.jsonc"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  deploy:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +33,18 @@ jobs:
         run: npm install
       - name: Check Worker syntax
         run: node --check src/index.js
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
       - name: Deploy Cloudflare Worker
         run: npx wrangler deploy
         env:
